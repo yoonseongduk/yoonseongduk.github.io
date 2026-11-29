@@ -379,6 +379,9 @@ const lsPut = (k, a) => { try { localStorage.setItem(k, JSON.stringify(a)); } ca
 let FAVS = [...new Set(lsArr("fg-favs-v1").map(f => (typeof MERGED !== "undefined" && MERGED[f]) || f))];   // 합쳐진 게임은 남는 게임으로
 // 🆕 새로 나오고 바뀐 게임: 날짜는 tools/dev/game_added.py 가 git 기록으로 만들어요(ADDED = 처음 추가된 날, UPDATED = 그 게임만 고친 가장 최근 날)
 const FOLDK = "fg-fold-v1";   // 접어 둔 칸(data-sec) 목록
+// 처음부터 접혀 있는 칸(2026-11-29 사용자 요청: 즐겨찾기만 앞에 펼치고 나머지는 접기) — 펼친 것은 fg-open-v1 에 기억
+const DEF_FOLD = ["new", "recent", "media"], OPENK = "fg-open-v1";
+const isFold = id => DEF_FOLD.includes(id) ? !lsArr(OPENK).includes(id) : lsArr(FOLDK).includes(id);
 const NEW_DAYS = 14, NEW_MAX = 12, HIDEK = "fg-new-hidden-v1";   // 뺀 게임은 "파일@날짜"로 기억해서, 다시 바뀌기 전까지는 안 나와요
 const ago = d => Math.floor((Date.now() - new Date(d + "T00:00:00").getTime()) / 864e5);
 const md = d => +d.slice(5, 7) + "/" + +d.slice(8, 10);
@@ -416,23 +419,24 @@ function render() {
   let quick = "";
   if (!q && group === "all") {
     const grOf = g => GROUPS.find(r => r.id === g[4]) || { h: 200 }, byF = f => G.find(g => g[0] === f);
-    const favs = FAVS.map(byF).filter(Boolean), rec = [...new Set(lsArr("fg-recent-v1").map(f => MERGED[f] || f))].map(byF).filter(Boolean).slice(0, 6);
+    const favs = FAVS.map(byF).filter(Boolean), favSet = new Set(favs.map(g => g[0]));   // 즐겨찾기에 있는 게임은 아래 칸들에서 빼요(겹침 줄이기)
     quick += favs.length ? `<section class="quick" data-sec="fav"><h2>⭐ 즐겨찾기<span>${favs.length}개</span></h2><div class="grid">${favs.map(g => card(g, grOf(g))).join("")}</div></section>`
       : `<p class="hint">💡 게임 카드 오른쪽 아래 ☆을 누르면 여기 맨 위 「⭐ 즐겨찾기」에 모여요.</p>`;
     const hid = lsArr(HIDEK), fresh = G.map(g => {
       const a = ADDED[g[0]], u = UPDATED[g[0]];
       const t = a && ago(a) < NEW_DAYS ? { d: a, c: "nw", t: "🆕 " + md(a) } : u && ago(u) < NEW_DAYS ? { d: u, c: "up", t: "🔧 " + md(u) } : null;
-      if (t) t.k = g[0] + "@" + t.d; return t && !hid.includes(t.k) ? [g, t] : null;
+      if (t) t.k = g[0] + "@" + t.d; return t && !hid.includes(t.k) && !favSet.has(g[0]) ? [g, t] : null;
     }).filter(Boolean).sort((x, y) => y[1].d.localeCompare(x[1].d)).slice(0, NEW_MAX);
-    if (fresh.length) quick += `<section class="quick" data-sec="new"><h2>🆕 새로 나오고 바뀐 게임<span>${fresh.length}개</span><button type="button" class="clr" id="newClr">모두 빼기</button></h2><p class="hint">칸 제목을 누르면 접고 펼 수 있어요. 기준: 시작 화면에 추가된 지 ${NEW_DAYS}일이 안 된 게임은 <b>🆕 신작</b>, ${NEW_DAYS}일 안에 그 게임을 고친 기록이 있으면 <b>🔧 업데이트</b>예요(여러 화면을 한꺼번에 고친 공통 수정은 빼요). 최근 것부터 ${NEW_MAX}개까지 보여요. ✕로 뺀 게임은 다시 새로 바뀌기 전까지 나오지 않아요.</p><div class="grid">${fresh.map(([g, t]) => card(g, grOf(g), 2, t)).join("")}</div></section>`;
+    const freshSet = new Set(fresh.map(x => x[0][0])), rec = [...new Set(lsArr("fg-recent-v1").map(f => MERGED[f] || f))].filter(f => !favSet.has(f) && !freshSet.has(f)).map(byF).filter(Boolean).slice(0, 6);
     if (rec.length) quick += `<section class="quick" data-sec="recent"><h2>🕘 최근에 한 게임<span>${rec.length}개</span><button type="button" class="clr" id="recClr">모두 지우기</button></h2><div class="grid">${rec.map(g => card(g, grOf(g), 1)).join("")}</div></section>`;
+    if (fresh.length) quick += `<section class="quick" data-sec="new"><h2>🆕 새로 나오고 바뀐 게임<span>${fresh.length}개</span><button type="button" class="clr" id="newClr">모두 빼기</button></h2><p class="hint">칸 제목을 누르면 접고 펼 수 있어요. 기준: 시작 화면에 추가된 지 ${NEW_DAYS}일이 안 된 게임은 <b>🆕 신작</b>, ${NEW_DAYS}일 안에 그 게임을 고친 기록이 있으면 <b>🔧 업데이트</b>예요(여러 화면을 한꺼번에 고친 공통 수정은 빼요). 최근 것부터 ${NEW_MAX}개까지 보여요. ✕로 뺀 게임은 다시 새로 바뀌기 전까지 나오지 않아요.</p><div class="grid">${fresh.map(([g, t]) => card(g, grOf(g), 2, t)).join("")}</div></section>`;
     // 🖼️🎵 그림·음악 모아 보기: 그림(명화·악기 그림)이나 소리(클래식·악기 소리)가 나오는 화면
     const media = MEDIA_GAMES.map(byF).filter(Boolean);
     if (media.length) quick += `<section class="quick" data-sec="media"><h2>🖼️🎵 그림·음악 모아 보기<span>${media.length}개</span></h2><div class="grid">${media.map(g => card(g, grOf(g))).join("")}</div></section>`;
   }
   $("casinoBox").innerHTML = `<label class="cas"><input type="checkbox" id="casChk" ${cOn ? "checked" : ""}> 🃏 카드·화투 놀이 보기 <small>(블랙잭·맞고·포커 등, 놀이용 점수예요)</small></label>`;
   $("list").innerHTML = quick + (html || `<div class="empty">찾는 게임이 없어요. 다른 단어로 찾아보세요. (초성으로도 돼요: ㅇㅁ → 오목)</div>`);
-  if (!q) { const fd = lsArr(FOLDK); $("list").querySelectorAll("[data-sec]").forEach(x => { const f = fd.includes(x.dataset.sec); x.classList.toggle("fold", f); x.querySelector("h2").setAttribute("aria-expanded", String(!f)); }); }
+  if (!q) { $("list").querySelectorAll("[data-sec]").forEach(x => { const f = isFold(x.dataset.sec); x.classList.toggle("fold", f); x.querySelector("h2").setAttribute("aria-expanded", String(!f)); }); }
 }
 $("casinoBox").addEventListener("change", e => { if (e.target.id === "casChk") { fgCasino.set(e.target.checked); render(); } });
 $("chips").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) { group = b.dataset.g; render(); } });
@@ -441,7 +445,7 @@ $("list").addEventListener("click", e => {
   const f = e.target.closest("[data-fav]");
   if (f) { e.preventDefault(); const k = f.dataset.fav; FAVS = FAVS.includes(k) ? FAVS.filter(x => x !== k) : [k, ...FAVS]; lsPut("fg-favs-v1", FAVS); render(); return; }
   const sh = e.target.closest("[data-sec] > h2");
-  if (sh && !e.target.closest("button") && !query.trim()) { const id = sh.parentNode.dataset.sec, fd = lsArr(FOLDK); lsPut(FOLDK, fd.includes(id) ? fd.filter(x => x !== id) : [...fd, id]); render(); return; }   // 칸 접기·펴기
+  if (sh && !e.target.closest("button") && !query.trim()) { const id = sh.parentNode.dataset.sec; if (DEF_FOLD.includes(id)) { const op = lsArr(OPENK); lsPut(OPENK, op.includes(id) ? op.filter(x => x !== id) : [...op, id]); } else { const fd = lsArr(FOLDK); lsPut(FOLDK, fd.includes(id) ? fd.filter(x => x !== id) : [...fd, id]); } render(); return; }   // 칸 접기·펴기
   const h = e.target.closest("[data-hide]");
   if (h) { e.preventDefault(); lsPut(HIDEK, [...lsArr(HIDEK), h.dataset.hide].slice(-300)); render(); return; }   // 신작·업데이트에서 빼기(그 날짜 것만)
   if (e.target.id === "newClr" && confirm("지금 보이는 신작·업데이트 게임을 모두 뺄까요?\n(나중에 다시 바뀐 게임은 또 나와요)")) { const ks = [...document.querySelectorAll("[data-hide]")].map(b => b.dataset.hide); lsPut(HIDEK, [...lsArr(HIDEK), ...ks].slice(-300)); render(); return; }

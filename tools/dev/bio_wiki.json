@@ -8,6 +8,10 @@
 "178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg",
 "아프리카코끼리"
 ],
+"기린": [
+"Three_giraffes_01.jpg",
+"기린"
+],
 "오리너구리": [
 "Duck-billed_platypus_(Ornithorhynchus_anatinus)_Scottsdale.jpg",
 "오리너구리"
@@ -15,6 +19,18 @@
 "참새": [
 "Tree_Sparrow_August_2007_Osaka_Japan.jpg",
 "참새"
+],
+"돌고래": [
+"One_of_the_last_captivated_Dolphins_of_Canada.3.jpg",
+"돌고래"
+],
+"캥거루": [
+"Kangaroo_Island_Western_grey_kangaroo_(Macropus_fuliginosus_fuliginosus)_male.jpg",
+"캥거루"
+],
+"개구리": [
+"Phyllomedusa.jpg",
+"개구리목"
 ],
 "올빼미": [
 "Himalayan_Wood_Owl.jpg",
@@ -36,9 +52,21 @@
 "Whale_shark_Georgia_aquarium.jpg",
 "고래상어"
 ],
+"거미류": [
+"Thomisus_sp_03329.JPG",
+"거미강"
+],
 "거미": [
 "Araneus_diadematus_(aka).jpg",
 "거미"
+],
+"파충류": [
+"Lagartija_de_lava_de_Galápagos_(Microlophus_albemarlensis),_isla_Santa_Cruz,_islas_Galápagos,_Ecuador,_2015-07-26,_DD_19.JPG",
+"파충류"
+],
+"양서류": [
+"Seefrosch_flora_köln.jpg",
+"양서류"
 ],
 "황제펭귄": [
 "Aptenodytes_forsteri_-Snow_Hill_Island,_Antarctica_-adults_and_juvenile-8.jpg",
@@ -60,6 +88,10 @@
 "00_3108_Rabenvogel_(Aaskrähe,_Corvus_corone).jpg",
 "까마귀"
 ],
+"앵무새": [
+"Orange-winged_parrots_(Amazona_amazonica_tobagensis).jpg",
+"앵무새"
+],
 "따오기": [
 "Nipponia_nippon_77371852.jpg",
 "따오기"
@@ -71,6 +103,10 @@
 "푸들": [
 "Dog_at_Marymoor_Park_(3618929472).jpg",
 "푸들"
+],
+"거북": [
+"Turtle_in_Abu_Dabbab,_Marsa_Alam,_Egypt_-_05.jpg",
+"거북"
 ],
 "티라노사우루스": [
 "Tyrannosaurus_TD.png",
@@ -88,6 +124,14 @@
 "178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg",
 "코끼리"
 ],
+"벌새": [
+"Vervain_hummingbird_(Mellisuga_minima).jpg",
+"벌새"
+],
+"구관조": [
+"Common_Hill-Myna.jpg",
+"구관조"
+],
 "산양": [
 "Nemorhaedus_caudatus.jpg",
 "산양"
@@ -104,9 +148,21 @@
 "A_Panda_eating.jpg",
 "대왕판다"
 ],
+"원숭이": [
+"Macaca_fascicularis_Ao_Nang_5.jpg",
+"원숭이"
+],
 "고슴도치": [
 "Erinaceus_amurensis.jpg",
 "고슴도치"
+],
+"물고기": [
+"Balantiocheilos_melanopterus_-_Karlsruhe_Zoo_02.jpg",
+"물고기"
+],
+"송아지": [
+"Standing_sand_colored_calf_scratching_its_back_with_teeth_in_the_countryside_of_Don_Det_Laos.jpg",
+"송아지"
 ],
 "북극곰": [
 "Polar_Bear_-_Alaska_(cropped).jpg",
@@ -115,6 +171,18 @@
 "반달가슴곰": [
 "Ursus_thibetanus_3_(Wroclaw_zoo).JPG",
 "아시아흑곰"
+],
+"해파리": [
+"Jellyfish_from_Corpus_Christi.jpg",
+"해파리"
+],
+"꿀벌": [
+"ComputerHotline_-_Apis_mellifera_(by)_(1).jpg",
+"꿀벌"
+],
+"매미": [
+"Cicadidae_with_exuvia,_immediately_after_moulting,_in_Laos,_side_view.jpg",
+"매미"
 ],
 "무당벌레": [
 "Asian_lady_beetle-(Harmonia-axyridis).jpg",
@@ -145,6 +213,10 @@
 "문어": [
 "Enteroctopus_dolfeini.jpg",
 "문어"
+],
+"해파리": [
+"Jellyfish_from_Corpus_Christi.jpg",
+"해파리"
 ],
 "황새치": [
 "Xiphias_gladius_23056964.jpg",
@@ -182,6 +254,10 @@
 "Octopus_minor_by_OpenCage.jpg",
 "낙지"
 ],
+"소라게": [
+"Hermit_crab_in_Bakkhali_September_2025_by_Tisha_Mukherjee_01.jpg",
+"소라게"
+],
 "고등어": [
 "Scomber_japonicus.png",
 "참고등어"
@@ -198,6 +274,10 @@
 "Humpback_whales_in_singing_position.jpg",
 "혹등고래"
 ],
+"물고기": [
+"Balantiocheilos_melanopterus_-_Karlsruhe_Zoo_02.jpg",
+"물고기"
+],
 "짱뚱어": [
 "Mutsugoroh0809.jpg",
 "짱뚱어"
@@ -208,6 +288,22 @@
 ]
 },
 "insect-quiz.html": {
+"곤충": [
+"Silver-spotted_skipper_butterfly_(Hesperia_comma)_female_underside.jpg",
+"곤충"
+],
+"꿀벌": [
+"ComputerHotline_-_Apis_mellifera_(by)_(1).jpg",
+"꿀벌"
+],
+"매미": [
+"Cicadidae_with_exuvia,_immediately_after_moulting,_in_Laos,_side_view.jpg",
+"매미"
+],
+"나비": [
+"Dark_blue_tiger_(Tirumala_septentrionis_dravidarum)_male_underside.jpg",
+"나비"
+],
 "사마귀": [
 "Tenodera_angustipennis_Saussure(Pregnant)_DSCN9575.jpg",
 "사마귀"
@@ -223,6 +319,10 @@
 "무당벌레": [
 "Asian_lady_beetle-(Harmonia-axyridis).jpg",
 "무당벌레"
+],
+"메뚜기": [
+"Eupropacris_coerulea_autour_du_coöplexe_Pendjari.jpg",
+"메뚜기"
 ],
 "누에": [
 "Silkworms3000px.jpg",
@@ -272,6 +372,10 @@
 "Cicada_seoul.jpg",
 "참매미"
 ],
+"파리": [
+"Unid_Brachycera_diagonal_20070604.jpg",
+"파리 (곤충)"
+],
 "지렁이": [
 "Earthworm.jpg",
 "지렁이"
@@ -308,6 +412,14 @@
 "Meimuna_mongolica.jpg",
 "쓰름매미"
 ],
+"벌목": [
+"Bourdons_sur_seringa.jpg",
+"벌목 (곤충)"
+],
+"나비목": [
+"Dryadula_phaetusa_2_Richard_Bartz.jpg",
+"나비목"
+],
 "장수잠자리": [
 "Anotogaster_sieboldii_(male_s8).jpg",
 "장수잠자리"
@@ -330,6 +442,10 @@
 "Hibiscus_syriacus_chinensis_RHS.jpeg",
 "무궁화"
 ],
+"장미": [
+"Comestible_rose_in_the_Laquenexy_orchard_garden,_Moselle,_France_(01).jpg",
+"장미"
+],
 "단풍나무": [
 "Portland_Japanese_Garden_maple.jpg",
 "단풍나무"
@@ -341,6 +457,10 @@
 "감자": [
 "Solanales_-_Solanum_tuberosum_-_3.jpg",
 "감자"
+],
+"당근": [
+"Carrots_at_Ljubljana_Central_Market.JPG",
+"당근"
 ],
 "상추": [
 "Iceberg_lettuce_in_SB.jpg",
@@ -369,6 +489,10 @@
 "나팔꽃": [
 "Ipomoea_nil_Akatsukinoumi1.jpg",
 "나팔꽃"
+],
+"달맞이꽃": [
+"Oenothera_stricta_(d.j.b.)_01.jpg",
+"달맞이꽃속"
 ],
 "개구리밥": [
 "Spirodela_polyrrhiza_marais_poitevin.jpg",
@@ -402,6 +526,10 @@
 "Kaki_20041002.jpg",
 "감나무"
 ],
+"귤나무": [
+"Mandarinier_Gortyne.jpg",
+"감귤나무"
+],
 "도깨비바늘": [
 "Bidens_bipinnata_3_4x3.jpg",
 "도깨비바늘"
@@ -409,6 +537,10 @@
 "봉선화": [
 "Impatiens_balsamina_Blanco_clean.jpg",
 "봉선화"
+],
+"부레옥잠": [
+"Eichhornia_crassipes_from_Maracaibo.jpg",
+"부레옥잠"
 ],
 "동백나무": [
 "Camellia_japonica_var._decumbens_3.JPG",
@@ -433,6 +565,10 @@
 "복수초": [
 "Adonis_amurensis_2010.jpg",
 "복수초"
+],
+"장미과": [
+"Rosa_x_dupontii._Locatie,_De_Kruidhof_Buitenpost_01.jpg",
+"장미과"
 ],
 "모시풀": [
 "Boehmeria_nivea_1.jpg",
@@ -496,9 +632,17 @@
 "Iguanodon_paleoart_2025.png",
 "이구아노돈"
 ],
+"물고기": [
+"Balantiocheilos_melanopterus_-_Karlsruhe_Zoo_02.jpg",
+"물고기"
+],
 "스피노사우루스": [
 "Spinosaurus_mirabilis.png",
 "스피노사우루스"
+],
+"도마뱀": [
+"BlueTailedLizzard.jpg",
+"도마뱀아목"
 ],
 "콤프소그나투스": [
 "Compsognathus_TD.png",

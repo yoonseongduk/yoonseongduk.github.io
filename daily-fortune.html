@@ -41,7 +41,7 @@ input[type=text],input[type=number],textarea{width:100%;background:var(--soft);c
 <body>
 <main>
   <h1 class="top">오늘의 운세 🔮</h1>
-  <div class="card top"><label class="muted" for="bd">내 생일</label><div class="cr"><select id="cal" aria-label="양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="muted lp" id="lpw" hidden><input type="checkbox" id="leap"> 윤달</label></div><input type="date" id="bd"><div class="cr" id="lw" hidden><input type="number" id="ly" min="1901" max="2049" placeholder="년" aria-label="음력 년" style="width:96px"><select id="lm" aria-label="음력 월"></select><select id="ld" aria-label="음력 일"></select></div><label class="muted" for="tm">태어난 시간 (모르면 그대로 두세요)</label><select id="tm"><option value="">모름</option><option value="0">자시 (23:30~01:30)</option><option value="1">축시 (01:30~03:30)</option><option value="2">인시 (03:30~05:30)</option><option value="3">묘시 (05:30~07:30)</option><option value="4">진시 (07:30~09:30)</option><option value="5">사시 (09:30~11:30)</option><option value="6">오시 (11:30~13:30)</option><option value="7">미시 (13:30~15:30)</option><option value="8">신시 (15:30~17:30)</option><option value="9">유시 (17:30~19:30)</option><option value="10">술시 (19:30~21:30)</option><option value="11">해시 (21:30~23:30)</option></select><button class="btn" id="go" type="button">🔮 오늘의 운세 보기</button></div>
+  <div class="card top"><label class="muted" for="bd">내 생일</label><div class="cr"><select id="cal" aria-label="양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="muted lp" id="lpw" hidden><input type="checkbox" id="leap"> 윤달</label></div><input type="date" id="bd"><div class="cr" id="lw" hidden><input type="number" id="ly" min="1901" max="2049" placeholder="년" aria-label="음력 년" style="width:96px"><select id="lm" aria-label="음력 월"></select><select id="ld" aria-label="음력 일"></select></div><label class="muted" for="tm">태어난 시간 (모르면 그대로 두세요)</label><select id="tm"><option value="">모름</option><option value="0">자시 (23:30~01:30)</option><option value="1">축시 (01:30~03:30)</option><option value="2">인시 (03:30~05:30)</option><option value="3">묘시 (05:30~07:30)</option><option value="4">진시 (07:30~09:30)</option><option value="5">사시 (09:30~11:30)</option><option value="6">오시 (11:30~13:30)</option><option value="7">미시 (13:30~15:30)</option><option value="8">신시 (15:30~17:30)</option><option value="9">유시 (17:30~19:30)</option><option value="10">술시 (19:30~21:30)</option><option value="11">해시 (21:30~23:30)</option></select><p class="muted" id="tzn" hidden style="margin:4px 0 8px;font-size:.85rem"></p><button class="btn" id="go" type="button">🔮 오늘의 운세 보기</button></div>
   <div class="res top" id="out" hidden></div>
   <div id="det" hidden></div>
   <p class="muted top"><b>생일</b>을 넣으면 오늘의 운세를 알려 줘요! 같은 날 같은 생일이면 <b>하루 동안은 같은 결과</b>가 나와요. 행운의 색과 숫자, 오늘의 한마디도 있어요. 재미로만 봐 주세요 😊</p>
@@ -74,6 +74,9 @@ const JIE = [[7493,49957,92820,136343,180618,225537,270805,316027,360820,404927,
 const JIE_NAME = ["소한", "입춘", "경칩", "청명", "입하", "망종", "소서", "입추", "백로", "한로", "입동", "대설"], JIE_BR = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0];
 // 사주(연·월·일·시) 계산: 절기(입춘 등) 시각을 한국 표준시 기준으로 미리 계산해 둔 표를 사용
 function jieTime(y, k) { return JIE[y - 1925][k]; }
+/*TZK*/const TZK = [[19260101,540],[19480601,600],[19480913,540],[19490403,600],[19490911,540],[19500401,600],[19500910,540],[19510506,600],[19510909,540],[19540321,510],[19550505,570],[19550909,510],[19560520,570],[19560930,510],[19570505,570],[19570922,510],[19580504,570],[19580921,510],[19590503,570],[19590920,510],[19600501,570],[19600918,510],[19610810,540],[19870510,600],[19871011,540],[19880508,600],[19881009,540]];/*/TZK*/
+// 그날의 시계 기준(UTC와의 차이, 분). 표에 없는 날은 UTC+9(540)
+function tzOff(y, m, d) { const k = y * 10000 + m * 100 + d; let o = 540; for (const [s0, v] of TZK) if (k >= s0) o = v; return o; }
 function sajuOf(y, m, d, tm) {
   if (y < 1926 || y > 2076) return null;
   const hour = tm === null ? 12 : tm * 2, t = Date.UTC(y, m - 1, d, hour) / 6e4, y0 = y => Date.UTC(y, 0, 1) / 6e4;
@@ -172,6 +175,18 @@ $("lm").innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1
 const syncCal = () => { const L = $("cal").value === "lunar"; $("lpw").hidden = !L; $("lw").hidden = !L; $("bd").hidden = L; if (!L) $("leap").checked = false; }; $("cal").onchange = syncCal;
 let saved = ld(KEY); if (typeof saved === "string") saved = { v: saved, cal: "solar", leap: false, tm: null };
 if (saved) { $("bd").value = saved.v || ""; $("cal").value = saved.cal || "solar"; $("leap").checked = !!saved.leap; $("tm").value = saved.tm === null || saved.tm === undefined ? "" : String(saved.tm); if (saved.lun && saved.lun[0]) { $("ly").value = saved.lun[0]; $("lm").value = saved.lun[1]; $("ld").value = saved.lun[2]; } syncCal(); }
+// 태어난 날의 시계 기준에 맞게 시진 시각 표시 바꾸기(2026-12-01): 시진은 태양 시각 2시간 단위(자시 = 23:00~01:00)이고,
+// 시계 시각 = 태양 시각 + (그날 기준 − 510분). 지금(UTC+9)은 30분 늦게(23:30~01:30), 1954~61년(UTC+8:30)은 그대로, 서머타임은 1시간 더 늦게.
+const SJN = ["자시", "축시", "인시", "묘시", "진시", "사시", "오시", "미시", "신시", "유시", "술시", "해시"];
+function birthSolar() { try { if ($("cal").value === "lunar") { const y = +$("ly").value, m = +$("lm").value, d = +$("ld").value; return y ? toSolar(y, m, d, $("leap").checked) : null; } const v = $("bd").value; if (!v) return null; const [y, m, d] = v.split("-").map(Number); return { y, m, d }; } catch (e) { return null; } }
+function relabelTm() {
+  const b = birthSolar(), off = b ? tzOff(b.y, b.m, b.d) : 540, sh = off - 510, hm = x => { x = ((x % 1440) + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, "0") + ":" + String(x % 60).padStart(2, "0"); };
+  [...$("tm").options].forEach(o => { if (o.value === "") return; const k = +o.value, st = (23 * 60 + k * 120) % 1440 + sh; o.textContent = `${SJN[k]} (${hm(st)}~${hm(st + 120)})`; });
+  const n = $("tzn"); n.hidden = off === 540;
+  if (off !== 540) n.textContent = off === 510 ? "※ 1954~1961년에는 우리나라 표준시가 지금보다 30분 늦어서(UTC+8:30), 시각 표시를 그때 시계에 맞췄어요." : off === 570 ? "※ 이 날은 표준시 UTC+8:30에 서머타임(시계를 1시간 앞당김)까지 있던 때라, 시각 표시를 그때 시계에 맞췄어요." : "※ 이 날은 서머타임(시계를 1시간 앞당김) 기간이라, 시각 표시를 그때 시계에 맞췄어요.";
+}
+["cal", "bd", "ly", "lm", "ld", "leap"].forEach(id => { const e = $(id); if (e) { e.addEventListener("change", relabelTm); e.addEventListener("input", relabelTm); } });
+relabelTm();
 $("go").onclick = show; if (saved && (saved.cal === "lunar" ? saved.lun && saved.lun[0] : saved.v)) show();
 </script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>

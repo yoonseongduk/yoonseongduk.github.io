@@ -41,6 +41,7 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3p
   <h1>세계 수도 퀴즈 🌍</h1>
   <div class="chips" id="lvs" role="group" aria-label="등급"></div>
   <p class="muted" id="lvp"></p>
+  <div class="chips" id="cts" role="group" aria-label="대륙" style="margin-top:6px"></div>
   <div class="seg" id="dir" role="radiogroup" aria-label="방향"></div>
   <div class="stats"><div class="stat"><small>문제</small><b id="no">0/10</b></div><div class="stat"><small>맞힌 수</small><b id="score">0</b></div><div class="stat"><small>최고</small><b id="best">0</b></div></div>
   <div class="q" id="q"></div>
@@ -71,9 +72,18 @@ function renderLv() {
 }
 $("lvs").addEventListener("click", e => { const b = e.target.closest("[data-l]"); if (b) { lv = +b.dataset.l; sv(LVK, lv); best = ld(bestKey()) || [0, 0]; start(); } });
 
+/*CAT*/
+const CTN = ["🌐 전체", "🌏 아시아", "🌍 유럽", "🌍 아프리카", "🌎 북·중앙아메리카", "🌎 남아메리카", "🌏 오세아니아"], CTF = ["대한민국", "영국", "이집트", "미국", "콜롬비아", "호주"], CTK = "capital-cont-v1";
+const CTOF = (() => { const a = []; let k = 0; C.forEach((c, n) => { const j = CTF.indexOf(c[0]); if (j >= 0) k = j + 1; a[n] = k; }); return a; })();   // 나라 번호 → 대륙 번호(1~6)
+let ct = +ld(CTK) || 0; if (!(ct >= 0 && ct < CTN.length)) ct = 0;
+const inCt = n => !ct || CTOF[n] === ct;
+function renderCt() { $("cts").innerHTML = CTN.map((t, k) => `<button class="chip ${k === ct ? "on" : ""}" type="button" data-ct="${k}" aria-pressed="${k === ct}">${t}${k ? `<small> ${C.filter((c, n) => CTOF[n] === k).length}</small>` : ""}</button>`).join(""); }
+$("cts").addEventListener("click", e => { const b = e.target.closest("[data-ct]"); if (b) { ct = +b.dataset.ct; sv(CTK, ct); start(); } });
 function start() {
-  renderLv(); qs = shuf(C.filter((c, n) => !lv || lvOf(n) === lv)).slice(0, 10).map(c => {
-    const a = dir ? fl(c[0]) : c[1], wrong = shuf(C.filter(x => x !== c)).slice(0, 3).map(x => dir ? fl(x[0]) : x[1]);
+  if (lv && C.filter((c, n) => inCt(n) && lvOf(n) === lv).length < 4) lv = 0;   // 대륙+등급으로 문제가 너무 적으면 등급을 전체로
+  renderLv(); renderCt(); const PO = C.filter((c, n) => inCt(n));
+  qs = shuf(PO.filter(c => !lv || lvOf(C.indexOf(c)) === lv)).slice(0, 10).map(c => {
+    const a = dir ? fl(c[0]) : c[1], wrong = shuf(PO.filter(x => x !== c)).slice(0, 3).map(x => dir ? fl(x[0]) : x[1]);
     return { q: dir ? c[1] : fl(c[0]), a, opts: shuf([a, ...wrong]) };
   }); i = 0; score = 0; $("res").hidden = true; show();
 }
@@ -90,7 +100,7 @@ function pick(k) {
   $("score").textContent = score; $("next").textContent = i === 9 ? "결과 보기" : "다음 문제"; $("next").hidden = false;
 }
 function finish() {
-  let note = ""; if (score > best[dir]) { best[dir] = score; sv(bestKey(), best); note = " 🏆 최고 기록이에요!"; }
+  let note = ""; if (!ct && score > best[dir]) { best[dir] = score; sv(bestKey(), best); note = " 🏆 최고 기록이에요!"; }
   $("q").innerHTML = "끝!"; $("opts").innerHTML = ""; $("next").hidden = true;
   $("res").innerHTML = `<b>10문제 중 ${score}개 정답</b><p class="muted">${score >= 9 ? "세계 일주 완료! ✈️" : score >= 6 ? "잘했어요 👍" : "다음엔 더 잘할 수 있어요 💪"}${note}</p><button class="btn" id="again" type="button" style="margin-top:10px;width:100%">다시 하기</button>`;
   $("res").hidden = false; $("best").textContent = best[dir]; $("again").onclick = start;

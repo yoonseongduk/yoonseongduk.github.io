@@ -42,6 +42,7 @@ input[type=text]{width:100%;background:var(--bg);color:var(--fg);border:2px soli
   <h1>초성 퀴즈 🔤</h1>
   <div class="chips" id="lvs" role="group" aria-label="등급"></div>
   <p class="muted" id="lvp"></p>
+  <label class="ctsel" style="display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:.95rem">분류 <select id="cts" style="flex:1;font:inherit;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)"></select></label>
   <div class="stats"><div class="stat"><small>문제</small><b id="no">0/10</b></div><div class="stat"><small>점수</small><b id="score">0</b></div><div class="stat"><small>최고</small><b id="best">0</b></div></div>
   <div class="card" id="qcard"></div>
   <div id="play">
@@ -76,8 +77,14 @@ function renderLv() {
 $("lvs").addEventListener("click", e => { const b = e.target.closest("[data-l]"); if (b) { lv = +b.dataset.l; sv(LVK, lv); best = ld(bestKey()) || 0; start(); } });
 const norm = s => s.replace(/\s+/g, "");
 
+/*CAT*/
+const CTL = [...new Set(ALL.map(x => x.cat))], CTK = "chosung-cat-v1";
+let ct = ld(CTK) || ""; if (ct && !CTL.includes(ct)) ct = "";
+function renderCt() { $("cts").innerHTML = `<option value="">전체 (${ALL.length})</option>` + CTL.map(c => `<option value="${c}" ${c === ct ? "selected" : ""}>${c} (${ALL.filter(x => x.cat === c).length})</option>`).join(""); }
+$("cts").addEventListener("change", e => { ct = e.target.value; sv(CTK, ct); start(); });
 function start() {
-  renderLv(); qs = ALL.filter(x => !lv || x.l === lv).sort(() => Math.random() - .5).slice(0, 10); i = 0; score = 0; $("res").hidden = true; $("again").hidden = true; $("play").hidden = false; show();
+  if (lv && ALL.filter(x => (!ct || x.cat === ct) && x.l === lv).length < 4) lv = 0;   // 분류+등급으로 낱말이 너무 적으면 등급을 전체로
+  renderLv(); renderCt(); qs = ALL.filter(x => (!ct || x.cat === ct) && (!lv || x.l === lv)).sort(() => Math.random() - .5).slice(0, 10); i = 0; score = 0; $("res").hidden = true; $("again").hidden = true; $("play").hidden = false; show();
 }
 function show() {
   const q = qs[i]; hinted = false; answered = false; $("ans").value = ""; $("ans").disabled = false; $("fb").textContent = ""; $("fb").className = "fb";
@@ -96,7 +103,7 @@ function check() {
 }
 function next() { $("ok").textContent = "확인"; if (i === 9) return finish(); i++; show(); }
 function finish() {
-  $("play").hidden = true; let note = ""; if (score > best) { best = score; sv(bestKey(), best); note = " 🏆 최고 기록이에요!"; }
+  $("play").hidden = true; let note = ""; if (!ct && score > best) { best = score; sv(bestKey(), best); note = " 🏆 최고 기록이에요!"; }
   $("qcard").innerHTML = ""; $("res").innerHTML = `<b>10문제 중 ${score}점</b><p class="muted">${score >= 9 ? "초성 박사님! 🎓" : score >= 6 ? "잘했어요 👍" : "다음엔 더 잘할 수 있어요 💪"}${note}</p>`; $("res").hidden = false; $("again").hidden = false; $("best").textContent = best;
 }
 $("ok").onclick = check;

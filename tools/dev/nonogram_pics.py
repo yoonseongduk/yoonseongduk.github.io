@@ -4,6 +4,7 @@
 # 그림 한 줄 = 글자 n개. '.' 은 빈칸, 나머지는 색깔 글자: r 빨강 o 주황 y 노랑 g 초록 b 파랑 c 하늘 k 검정 w 흰색 s 회색 n 갈색 p 분홍
 #   (🔥 초고수 20×20 그림은 nonogram_expert.py 에 있고 진한·연한 색 R 진빨강 G 진초록 l 연두 B 남색 N 진갈색 e 살구 v 보라 S 진회색 Y 연노랑도 써요)
 # 글자 그림(알파벳·자음·모음·숫자·글자)은 아래 LETTERS 에 '#' 로 그리고, 뒤집으면 안 되므로 4번째 칸 "t" 가 붙어요.
+# 점 글꼴로 만드는 숫자·대문자·소문자·낱말·기호와 더 많은 한글은 nonogram_letters.py 에 있어요(2026-12-02).
 # 새 그림을 넣으면 정답이 하나뿐인지 꼭 이 검사로 확인하세요(여러 개면 사람이 푼 그림이 달라질 수 있어요).
 import sys, json, re, itertools
 
@@ -316,13 +317,19 @@ def count_solutions_fast(grid, limit=2):  # 큰 판(20×20)용: 줄 논리로 �
     rec([0] * n, [0] * n, lines)
     return cnt[0]
 
+import nonogram_letters   # 글자 늘리기(2026-12-02): 숫자·대문자·소문자·낱말·기호·한글을 크기마다 더한다(정답 하나만, 대각선은 이어서 고침)
+_MORE, _DROP = nonogram_letters.build_checked(lambda g: (count_solutions_fast(g) if len(g) >= 15 else count_solutions(g)) == 1)
+for _n, _lst in _MORE.items():
+    PICS[_n] = PICS[_n] + [(nm, e, [r.replace("#", c) for r in rows], "t") for nm, e, c, rows in _lst]
+if _DROP: print("정답이 하나가 아니라 뺀 글자:", _DROP)
+
 def check():
     bad = 0
     for n, lst in PICS.items():
         for name, emo, rows, *_ in lst:
             if len(rows) != n or any(len(r) != n for r in rows): print(f"❌ 크기 오류: {n}×{n} {name}"); bad += 1; continue
             if any(ch != "." and ch not in PAL for r in rows for ch in r): print(f"❌ 색 글자 오류: {name}"); bad += 1; continue
-            c = count_solutions_fast(rows) if n >= 20 else count_solutions(rows)
+            c = count_solutions_fast(rows) if n >= 15 else count_solutions(rows)
             print(("✅" if c == 1 else "⚠️ 정답이 여러 개") + f" {n}×{n} {name} (정답 {'1개' if c == 1 else '2개 이상'})")
             if c != 1: bad += 1
     return bad

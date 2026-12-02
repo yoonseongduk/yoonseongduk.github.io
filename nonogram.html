@@ -46,11 +46,12 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3p
   <div class="seg" id="gm" role="radiogroup" aria-label="모드" style="grid-template-columns:1fr 1fr 1fr"></div>
   <div class="seg" id="lv" role="radiogroup" aria-label="크기"></div>
   <div class="stats"><div class="stat"><small>시간</small><b id="time">0:00</b></div><div class="stat"><small>최고(이 크기)</small><b id="best">-</b></div></div>
+  <p class="muted" id="src" style="text-align:center;margin-top:-4px"></p>
   <div class="ctl" id="ctl"><div class="row" id="ctlrow" style="grid-template-columns:1fr 1fr"><button class="btn on" id="mFill" type="button">■ 칠하기</button><button class="btn ghost" id="mMark" type="button">✕ 표시</button><button class="btn ghost" id="mMove" type="button" hidden>✋ 이동</button><button class="btn ghost" id="zoom" type="button" hidden>🔍 한눈에</button></div></div>
   <div class="bwrap" id="bw"><div class="board" id="board" role="grid" aria-label="노노그램 판"></div></div>
     <div class="res" id="res" hidden></div>
   <div class="row"><button class="btn ghost" id="clear" type="button">모두 지우기</button><button class="btn ghost" id="reveal" type="button">정답 보기</button><button class="btn" id="newGame" type="button">새 퍼즐</button></div>
-  <p class="muted"><b>🖼️ 그림 모드</b>는 준비된 그림 999개 중에서, <b>🎲 랜덤 모드</b>는 판마다 새로 만든 그림(몬스터·문양)과 하트·집 같은 그림이 섞여 나와요(모두 추측 없이 풀려요). <b>🔤 글자 모드</b>는 알파벳·한글 자음과 모음·숫자·글자(가·한…) 모양만 나와요(다른 모드에도 가끔 섞여요). 칸을 모두 맞추면 <b>숨은 그림</b>이 색깔과 함께 나타나요. (15×15는 ✋ 이동을 누르거나 위·왼쪽 <b>숫자 부분을 밀면</b> 판이 움직여요.) 위쪽과 왼쪽 숫자는 그 줄에서 <b>이어서 칠해야 하는 칸의 수</b>예요. (예: <b>3 1</b>은 3칸을 칠하고, 한 칸 이상 띄운 뒤 1칸을 칠해요.) 칸을 누르거나 끌어서 칠하고, 칠하면 안 된다고 확신하는 칸은 ✕로 표시하세요. 모든 줄의 숫자가 맞으면 완성! 다 맞춘 줄의 숫자는 흐려져요.</p>
+  <p class="muted"><b>🖼️ 그림 모드</b>는 준비된 그림 999개 중에서, <b>🎲 랜덤 모드</b>는 판마다 그 자리에서 새로 만든 무늬(몬스터·문양·눈송이, 열에 여덟)와 하트·집 같은 준비된 그림(열에 둘)이 섞여 나와요. 판 위에 이번 퍼즐이 어느 쪽인지 나와요(모두 추측 없이 풀려요). <b>🔤 글자 모드</b>는 알파벳·한글 자음과 모음·숫자·글자(가·한…) 모양만 나와요(다른 모드에도 가끔 섞여요). 칸을 모두 맞추면 <b>숨은 그림</b>이 색깔과 함께 나타나요. (15×15는 ✋ 이동을 누르거나 위·왼쪽 <b>숫자 부분을 밀면</b> 판이 움직여요.) 위쪽과 왼쪽 숫자는 그 줄에서 <b>이어서 칠해야 하는 칸의 수</b>예요. (예: <b>3 1</b>은 3칸을 칠하고, 한 칸 이상 띄운 뒤 1칸을 칠해요.) 칸을 누르거나 끌어서 칠하고, 칠하면 안 된다고 확신하는 칸은 ✕로 표시하세요. 모든 줄의 숫자가 맞으면 완성! 다 맞춘 줄의 숫자는 흐려져요.</p>
 </main>
 <script>
 const LV = { 5: { n: 5, label: "5×5", hint: "쉬움" }, 8: { n: 8, label: "8×8", hint: "보통" }, 10: { n: 10, label: "10×10", hint: "어려움" }, 15: { n: 15, label: "15×15", hint: "매우 어려움" } };
@@ -159,19 +160,22 @@ function makeRandom(m) {   // 새 그림 하나: {n 이름, e 이모지, g 줄 �
 }
 function makePuzzle() {
   if (gm === "abc") { const k = handPick(n, lastA[n]); lastA[n] = k; pic = PICS[n][k]; picNo = PICS[n].slice(0, k + 1).filter(p => p.t).length; return pic.g.map(r => [...r].map(ch => (ch === "." ? 0 : 1))); }   // 글자 모드: 글자 그림만(뒤집지 않음)
-  if (gm === "rand" && Math.random() < .4 && HAND[n]) {   // 랜덤 모드의 40%는 직접 디자인한 그림(하트·집·글자…), 좌우를 무작위로 뒤집어 보여 줘요(뒤집어도 정답은 하나). 글자(t)는 뒤집으면 틀린 글자라 그대로
+  if (gm === "rand" && Math.random() < .2 && HAND[n]) {   // 랜덤 모드의 20%는 직접 디자인한 그림(하트·집·글자…), 좌우를 무작위로 뒤집어 보여 줘요(뒤집어도 정답은 하나). 글자(t)는 뒤집으면 틀린 글자라 그대로
     const k = handPick(n, lastR[n]);
     lastR[n] = k; const base = PICS[n][k], flip = !base.t && Math.random() < .5;
-    pic = { n: base.n, e: base.e, g: flip ? base.g.map(r => [...r].reverse().join("")) : base.g }; picNo = 0;
+    pic = { n: base.n, e: base.e, g: flip ? base.g.map(r => [...r].reverse().join("")) : base.g, src: "hand" }; picNo = 0;
     return pic.g.map(r => [...r].map(ch => (ch === "." ? 0 : 1)));
   }
-  if (gm === "rand") { const rp = makeRandom(n); if (rp) { pic = rp; picNo = 0; return rp.g.map(r => [...r].map(ch => (ch === "." ? 0 : 1))); } }   // 랜덤 모드(만들기에 실패하면 준비된 그림으로)            // 숨은 그림(직접 디자인한 그림, 정답이 하나뿐인 것만)을 하나 골라 칠할 칸으로 바꾼다
+  if (gm === "rand") { const rp = makeRandom(n); if (rp) { pic = rp; pic.src = "gen"; picNo = 0; return rp.g.map(r => [...r].map(ch => (ch === "." ? 0 : 1))); } }   // 랜덤 모드(만들기에 실패하면 준비된 그림으로)            // 숨은 그림(직접 디자인한 그림, 정답이 하나뿐인 것만)을 하나 골라 칠할 칸으로 바꾼다
   const list = PICS[n]; let k;   // 직접 디자인한 그림을 35%, 나머지는 프로그램이 만든 그림(불러왔을 때)에서 고른다
   if (genLoaded && list.length > HAND[n] && Math.random() > .35) { do { k = HAND[n] + Math.floor(Math.random() * (list.length - HAND[n])); } while (k === lastK[n]); } else k = handPick(n, lastK[n]);
   lastK[n] = k; pic = list[k]; picNo = k + 1; return pic.g.map(r => [...r].map(ch => (ch === "." ? 0 : 1)));
 }
 function newGame() {
-  zoomIn = true; if (mode === "move") mode = "fill"; clearInterval(timer); n = LV[lv].n; sol = makePuzzle(); cur = Array.from({ length: n }, () => Array(n).fill(0)); t0 = 0; done = false; revealed = false; $("time").textContent = "0:00"; $("res").hidden = true; render();
+  zoomIn = true; if (mode === "move") mode = "fill"; clearInterval(timer); n = LV[lv].n; sol = makePuzzle(); cur = Array.from({ length: n }, () => Array(n).fill(0)); t0 = 0; done = false; revealed = false; $("time").textContent = "0:00"; $("res").hidden = true; showSrc(); render();
+}
+function showSrc() {   // 이번 퍼즐이 어디서 왔는지(그림 이름은 완성 전엔 숨김). 랜덤 모드에서 새로 만든 무늬와 준비된 그림을 구별해 보여 줘요
+  $("src").textContent = gm === "rand" ? (pic.src === "gen" ? "🎲 이번 퍼즐: 방금 새로 만든 무늬(세상에 하나뿐)" : "🖼️ 이번 퍼즐: 준비된 그림(랜덤 모드에 가끔 섞여요)") : gm === "abc" ? `🔤 이번 퍼즐: 글자 ${picNo}번` : `🖼️ 이번 퍼즐: 준비된 그림 ${picNo}번`;
 }
 function startTimer() { if (t0 || done) return; t0 = Date.now(); timer = setInterval(() => { $("time").textContent = fmt(Math.floor((Date.now() - t0) / 1000)); }, 500); }
 const rowClues = () => sol.map(r => runs(r)), colClues = () => sol[0].map((_, x) => runs(sol.map(r => r[x])));
@@ -180,7 +184,7 @@ function set(y, x, v) { if (done || cur[y][x] === v) return; startTimer(); cur[y
 function win() {
   done = true; zoomIn = false; clearInterval(timer); const s = Math.max(1, Math.floor((Date.now() - t0) / 1000)); let t = `${fmt(s)} 만에 완성했어요.`;
   if (!revealed && (!best[bk()] || s < best[bk()])) { best[bk()] = s; sv(KEY, best); t += " 🏆 최고 기록이에요!"; }
-  $("res").innerHTML = `<b>🎉 완성!</b><div style="font-size:2.6rem;line-height:1.2;margin:2px 0">${pic.e}</div><p style="margin:0"><span style="font-weight:700">${pic.n}</span> 그림이 나타났어요!</p><p class="muted" style="margin:0">${gm === "rand" ? "🎲 랜덤 모드의 그림" : gm === "abc" ? `글자 ${picNo} / ${PICS[n].filter(p => p.t).length}` : `그림 ${picNo} / ${PICS[n].length}`}</p><p class="muted">${t}</p>`; $("res").hidden = false; render();
+  $("res").innerHTML = `<b>🎉 완성!</b><div style="font-size:2.6rem;line-height:1.2;margin:2px 0">${pic.e}</div><p style="margin:0"><span style="font-weight:700">${pic.n}</span> 그림이 나타났어요!</p><p class="muted" style="margin:0">${gm === "rand" ? (pic.src === "gen" ? "🎲 방금 새로 만든 무늬(세상에 하나뿐)" : "🖼️ 랜덤 모드에 섞여 나온 준비된 그림") : gm === "abc" ? `글자 ${picNo} / ${PICS[n].filter(p => p.t).length}` : `그림 ${picNo} / ${PICS[n].length}`}</p><p class="muted">${t}</p>`; $("res").hidden = false; render();
 }
 function render() {
   const rc = rowClues(), cc = colClues(), rows = cur.map((_, y) => runs(rowOf(cur, y))), cols = sol[0].map((_, x) => runs(colOf(cur, x)));
@@ -204,7 +208,7 @@ $("board").addEventListener("pointermove", e => { if (paint === null) return; co
 $("mFill").onclick = () => { mode = "fill"; render(); }; $("mMark").onclick = () => { mode = "mark"; render(); }; $("mMove").onclick = () => { mode = mode === "move" ? "fill" : "move"; render(); };
 $("zoom").onclick = () => { zoomIn = !zoomIn; if (mode === "move" && !zoomIn) mode = "fill"; render(); };
 $("clear").onclick = () => { if (done) return; cur = cur.map(r => r.map(() => 0)); render(); };
-$("reveal").onclick = () => { if (done) return; revealed = true; cur = sol.map(r => r.map(v => (v ? 1 : 0))); done = true; zoomIn = false; clearInterval(timer); $("res").innerHTML = `<b>정답이에요</b><div style="font-size:2.6rem;line-height:1.2;margin:2px 0">${pic.e}</div><p style="margin:0">숨은 그림: <span style="font-weight:700">${pic.n}</span></p><p class="muted">정답을 봐서 기록은 남지 않아요.</p>`; $("res").hidden = false; render(); };
+$("reveal").onclick = () => { if (done) return; revealed = true; cur = sol.map(r => r.map(v => (v ? 1 : 0))); done = true; zoomIn = false; clearInterval(timer); $("res").innerHTML = `<b>정답이에요</b><div style="font-size:2.6rem;line-height:1.2;margin:2px 0">${pic.e}</div><p style="margin:0">숨은 그림: <span style="font-weight:700">${pic.n}</span></p>${gm === "rand" && pic.src === "gen" ? `<p class="muted" style="margin:0">🎲 방금 새로 만든 무늬</p>` : ""}<p class="muted">정답을 봐서 기록은 남지 않아요.</p>`; $("res").hidden = false; render(); };
 $("newGame").onclick = newGame;
 $("gm").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b && b.dataset.g !== gm) { gm = b.dataset.g; sv(GMKEY, gm); newGame(); } });
 $("lv").addEventListener("click", e => { const b = e.target.closest("[data-l]"); if (b && +b.dataset.l !== lv) { lv = +b.dataset.l; sv(LKEY, lv); newGame(); } });

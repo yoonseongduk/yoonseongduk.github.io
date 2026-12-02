@@ -2,6 +2,7 @@
 # 사용: python3 nonogram_pics.py          → 정답이 하나뿐인지·모양이 맞는지 검사하고 nonogram.html 의 그림 목록을 갱신해요.
 #       python3 nonogram_pics.py --montage 파일.png → 모든 그림을 한 장으로 그려 봐요(눈으로 확인용).
 # 그림 한 줄 = 글자 n개. '.' 은 빈칸, 나머지는 색깔 글자: r 빨강 o 주황 y 노랑 g 초록 b 파랑 c 하늘 k 검정 w 흰색 s 회색 n 갈색 p 분홍
+#   (🔥 초고수 20×20 그림은 nonogram_expert.py 에 있고 진한·연한 색 R 진빨강 G 진초록 l 연두 B 남색 N 진갈색 e 살구 v 보라 S 진회색 Y 연노랑도 써요)
 # 글자 그림(알파벳·자음·모음·숫자·글자)은 아래 LETTERS 에 '#' 로 그리고, 뒤집으면 안 되므로 4번째 칸 "t" 가 붙어요.
 # 새 그림을 넣으면 정답이 하나뿐인지 꼭 이 검사로 확인하세요(여러 개면 사람이 푼 그림이 달라질 수 있어요).
 import sys, json, re, itertools
@@ -199,7 +200,11 @@ LETTERS = {
 }
 for _n, _lst in LETTERS.items():   # 글자 그림을 같은 크기 목록 뒤에 붙인다(4번째 칸 "t" = 글자, 뒤집지 않음)
     PICS[_n] = PICS[_n] + [(nm, e, [r.replace("#", c) for r in rows], "t") for nm, e, c, rows in _lst]
-PAL = {"r": "#e5484d", "o": "#f2994a", "y": "#f5c518", "g": "#3fa34d", "b": "#3b82c4", "c": "#7fd0e8", "k": "#23272f", "w": "#f6f1e4", "s": "#9aa3b2", "n": "#8a5a34", "p": "#f48fb1"}
+import nonogram_expert   # 🔥 초고수 20×20(직접 그린 자세한 그림)
+PICS[20] = nonogram_expert.pics()
+PAL = {"r": "#e5484d", "o": "#f2994a", "y": "#f5c518", "g": "#3fa34d", "b": "#3b82c4", "c": "#7fd0e8", "k": "#23272f", "w": "#f6f1e4", "s": "#9aa3b2", "n": "#8a5a34", "p": "#f48fb1",
+       # 초고수 그림용 진하고 연한 색(그늘·무늬)
+       "R": "#a3242c", "G": "#1f6b35", "l": "#9bd35a", "B": "#1f3f7a", "N": "#5b3a1e", "e": "#f1d1a6", "v": "#8d5cc4", "S": "#5f6673", "Y": "#fff3a6"}
 
 def runs(line):
     r, c = [], 0
@@ -251,13 +256,61 @@ def count_solutions(grid, limit=2):  # 행 단위 탐색 + 열 단서 가지치�
     rec(0, [])
     return cnt[0]
 
+def count_solutions_fast(grid, limit=2):  # 큰 판(20×20)용: 줄 논리로 채우고, 막히면 한 칸을 가정해 나눠 본다(비트 마스크)
+    n = len(grid); g = [[1 if ch != "." else 0 for ch in r] for r in grid]
+    rc = [runs(r) for r in g]; cc = [runs([g[y][x] for y in range(n)]) for x in range(n)]
+    def masks(clue): return [sum(1 << i for i, v in enumerate(o) if v) for o in line_options(n, clue)]
+    lines = [masks(c) for c in rc] + [masks(c) for c in cc]   # 0..n-1 = 가로줄, n..2n-1 = 세로줄
+    full = (1 << n) - 1; cnt = [0]
+    def get(F, E, li):  # 그 줄의 (칠함, 빈칸) 마스크
+        if li < n: return F[li], E[li]
+        x = li - n; f = e = 0
+        for y in range(n):
+            if F[y] >> x & 1: f |= 1 << y
+            if E[y] >> x & 1: e |= 1 << y
+        return f, e
+    def prop(F, E, opts):
+        dirty = set(range(2 * n))
+        while dirty:
+            li = dirty.pop(); f, e = get(F, E, li)
+            ok = [a for a in opts[li] if a & f == f and a & e == 0]
+            if not ok: return False
+            opts[li] = ok
+            must1, must0 = full, full
+            for a in ok: must1 &= a; must0 &= ~a & full
+            nf, ne = must1 & ~f, must0 & ~e
+            if not (nf or ne): continue
+            for i in range(n):
+                if not ((nf | ne) >> i & 1): continue
+                y, x = (li, i) if li < n else (i, li - n)
+                if nf >> i & 1: F[y] |= 1 << x
+                else: E[y] |= 1 << x
+                dirty.add(y); dirty.add(n + x)
+        return True
+    def rec(F, E, opts):
+        if cnt[0] >= limit: return
+        if not prop(F, E, opts): return
+        for y in range(n):
+            un = full & ~(F[y] | E[y])
+            if un:
+                x = (un & -un).bit_length() - 1
+                for v in (1, 0):
+                    F2, E2 = F[:], E[:]
+                    if v: F2[y] |= 1 << x
+                    else: E2[y] |= 1 << x
+                    rec(F2, E2, [o[:] for o in opts])
+                return
+        cnt[0] += 1
+    rec([0] * n, [0] * n, lines)
+    return cnt[0]
+
 def check():
     bad = 0
     for n, lst in PICS.items():
         for name, emo, rows, *_ in lst:
             if len(rows) != n or any(len(r) != n for r in rows): print(f"❌ 크기 오류: {n}×{n} {name}"); bad += 1; continue
             if any(ch != "." and ch not in PAL for r in rows for ch in r): print(f"❌ 색 글자 오류: {name}"); bad += 1; continue
-            c = count_solutions(rows)
+            c = count_solutions_fast(rows) if n >= 20 else count_solutions(rows)
             print(("✅" if c == 1 else "⚠️ 정답이 여러 개") + f" {n}×{n} {name} (정답 {'1개' if c == 1 else '2개 이상'})")
             if c != 1: bad += 1
     return bad

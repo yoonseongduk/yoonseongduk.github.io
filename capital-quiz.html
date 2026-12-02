@@ -84,7 +84,7 @@ function start() {
   renderLv(); renderCt(); const PO = C.filter((c, n) => inCt(n));
   qs = shuf(PO.filter(c => !lv || lvOf(C.indexOf(c)) === lv)).slice(0, 10).map(c => {
     const a = dir ? fl(c[0]) : c[1], wrong = shuf(PO.filter(x => x !== c)).slice(0, 3).map(x => dir ? fl(x[0]) : x[1]);
-    return { q: dir ? c[1] : fl(c[0]), a, opts: shuf([a, ...wrong]) };
+    return { q: dir ? c[1] : fl(c[0]), a, opts: shuf([a, ...wrong]), c };   // c: 지도 단추용 [나라, 수도]
   }); i = 0; score = 0; $("res").hidden = true; show();
 }
 function show() {
@@ -114,5 +114,6 @@ start();
 <script src="wrong-hook.js"></script>
 <script src="med-notify.js" defer></script>
 <script src="home.js" defer></script>
+<script src="map-link.js"></script>
 </body>
 </html>

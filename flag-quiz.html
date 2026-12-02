@@ -80,7 +80,7 @@ function renderLv() {
 $("lvs").addEventListener("click", e => { const b = e.target.closest("[data-l]"); if (b) { lv = +b.dataset.l; sv(LVK, lv); best = ld(bestKey()) || 0; start(); } });
 
 function options(d) {                                   // 보기를 만든다: 정답 + 틀린 보기 (같은 분류의 다른 정답 중에서 자동으로 뽑기도 함)
-  let wrong = d[2] && d[2].length ? d[2].slice(0, 3) : shuf(D.filter(x => x !== d && x[1] !== d[1] && (!d[3] || x[3] === d[3])).map(x => x[1])).filter((v, k, a) => a.indexOf(v) === k).slice(0, 3);
+  let wrong = d[2] && d[2].length ? d[2].slice(0, 3) : shuf(D.filter(x => x !== d && x[1] !== d[1] && /*SAMEKIND*/ /[가-힣]/.test(x[1]) === /[가-힣]/.test(d[1]) && (!d[3] || x[3] === d[3])).map(x => x[1])).filter((v, k, a) => a.indexOf(v) === k).slice(0, 3);
   return shuf([d[1], ...wrong]);
 }
 function start() {
@@ -117,5 +117,6 @@ start();
 <script src="wrong-hook.js"></script>
 <script src="med-notify.js" defer></script>
 <script src="home.js" defer></script>
+<script src="map-link.js"></script>
 </body>
 </html>

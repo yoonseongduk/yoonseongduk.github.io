@@ -22,7 +22,7 @@
 | `wrong-hook.js` | 퀴즈 오답을 자동 수집하는 공통 스크립트(퀴즈 페이지 44개+에 삽입됨) |
 | `wrong-notes.html` | 오답 노트 화면(집중 복습) |
 | `licenses.html` | 출처·저작권 안내(시작 화면 하단 링크) |
-| `tools/make-sw.py` | sw.js 생성기. 버전 = 파일 내용 해시(CRLF 정규화) |
+| `tools/make-sw.py` | sw.js 생성기. 버전 = 파일 내용 해시(CRLF 정규화). 먼저 `tools/dev/game_added.py`를 돌려 시작 화면 「새로 나오고 바뀐 게임」 날짜도 갱신(2026-12-02) |
 | `tools/올리기.bat` | PC에서 고친 뒤 pull→sw 생성→커밋→push (변경 없으면 "올릴 변경 내용이 없어요") |
 | `tools/dev/` | **게임·퀴즈 생성기와 데이터 원본**(아래 §3) |
 

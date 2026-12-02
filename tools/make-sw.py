@@ -7,6 +7,14 @@
 """
 import glob, os, json, hashlib, re, datetime
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..") + os.sep
+# 시작 화면 「새로 나오고 바뀐 게임」 날짜를 먼저 다시 계산해요(2026-12-02: 게임 파일만 고치고 ship.py 를 안 거치면 날짜가 옛날로 남아
+# 바뀐 게임이 목록에서 빠졌음 — 예: 노노그램). index.html 이 바뀌므로 지문을 만들기 전에 해요. 실패해도 sw.js 생성은 계속.
+try:
+    import subprocess, sys
+    _dev = os.path.join(R, "tools", "dev")
+    if os.path.exists(os.path.join(_dev, "game_added.py")): subprocess.run([sys.executable, "game_added.py"], cwd=_dev, check=False)
+except Exception as _e:
+    print("새 게임 날짜 계산 건너뜀:", _e)
 files = ["./"] + sorted(os.path.basename(f) for f in glob.glob(R + "*.html"))
 files += ["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-48.png", "fonts/fonts.css"]
 files += ["fonts/" + os.path.basename(f) for f in sorted(glob.glob(R + "fonts/*.woff2"))]

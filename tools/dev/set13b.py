@@ -40,7 +40,7 @@ function die(n) { $("die").textContent = ["", "⚀", "⚁", "⚂", "⚃", "⚄",
 function endTurn(reason) { turnSum = 0; who = 1 - who; $("msg").textContent = reason + (who === 0 ? " 내 차례!" : " 컴퓨터 차례..."); render(); if (who === 1 && !over) setTimeout(cpu, 800 * tempo); }
 function roll() { const n = ri(1, 6); die(n); if (n === 1) { endTurn(who === 0 ? "😱 1이 나왔어요! 점수를 잃었어요." : "컴퓨터가 1을 굴렸어요!"); return 0; } turnSum += n; render(); return n; }
 function bank() { s[who] += turnSum; turnSum = 0; if (s[who] >= GOAL) { over = true; if (who === 0) { wins++; sv(KEY, wins); } $("res").innerHTML = `<b>${who === 0 ? "🎉 내가 이겼어요!" : "😢 컴퓨터가 이겼어요"} (${s[0]} : ${s[1]})</b><p class="muted">누적 승리 ${wins}번</p>`; $("res").hidden = false; render(); return; } endTurn(who === 0 ? "💰 저금했어요." : "컴퓨터가 저금했어요."); }
-function cpu() { if (over || who !== 1) return; busy = true; const goal = Math.min(GOAL - s[1], s[0] >= 80 ? 30 : 20); const step = () => { if (over || who !== 1) { busy = false; return; } if (turnSum >= goal) { busy = false; bank(); return; } const r = roll(); if (!r) { busy = false; return; } setTimeout(step, 600 * tempo); }; step(); }
+function cpu() { if (over || who !== 1) return; busy = true; const goal = Math.min(GOAL - s[1], s[0] >= 80 ? 30 : 20); const step = () => { if (over || who !== 1) { busy = false; return; } if (turnSum >= goal) { busy = false; bank(); return; } const r = roll(); if (!r) { busy = false; render(); return; } setTimeout(step, 600 * tempo); }; step(); }
 $("roll").onclick = () => { if (who === 0 && !over) { roll(); } }; $("bank").onclick = () => { if (who === 0 && !over && turnSum > 0) bank(); };
 $("again").onclick = newGame; newGame();''')
 

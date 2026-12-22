@@ -76,6 +76,11 @@
     }
     var c = chip(); if (c) bar.appendChild(c);
     var gp = gamePill(); if (gp) bar.appendChild(gp);
+    // 💬 의견 보내기를 맨 위 줄에 바로 보이게(2026-12-22 사용자 "의견보내기 못 찾겠음": 메뉴 안·맨 아래 링크만으로는 찾기 어려움)
+    var fb = document.createElement("button"); fb.type = "button"; fb.id = "fg-fbbtn"; fb.setAttribute("data-fg-feedback", ""); fb.textContent = "💬 의견";
+    fb.title = "가족 카카오톡 단톡방으로 의견 보내기";
+    fb.style.cssText = "display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;border:1px solid #e6c800;background:#fee500;color:#191919;font:700 .88rem/1.2 system-ui,sans-serif;cursor:pointer";
+    bar.appendChild(fb);
     addEventListener("fgpoints", function () { var w = document.getElementById("fg-who"), P = window.fgPerson; if (w && P) w.textContent = (P.player() ? "👤 " + P.player() : "👤 누가 하나요?") + " · ⭐ " + P.points() + "p"; var g = document.getElementById("fg-gpt"); if (g) g.textContent = gameText(); fillHist(); });
     var m = document.querySelector("main") || document.body; m.insertBefore(bar, m.firstChild);
     modes();

@@ -105,7 +105,7 @@
   var input = 0, t0 = Date.now(), played = false, won = false, bested = false, ended = false, snap = { input: 0, ended: false, t0: 0, played: false };
   function newRound() { input = 0; t0 = Date.now(); played = false; won = false; bested = false; ended = false; }
   ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { addEventListener(ev, function (e) {
-    if (e && e.target && e.target.closest && e.target.closest("#fg-fb")) return; // 의견 보내기 창에서 글을 쓰는 것은 게임 입력이 아니다
+    if (e && e.target && e.target.closest && e.target.closest("#fg-fb,#fg-fbbtn")) return; // 의견 보내기 창에서 글을 쓰는 것은 게임 입력이 아니다
     if (ev === "pointerdown") snap = { input: input, ended: ended, t0: t0, played: played }; // 누르기 직전 판 상태(다시 시작 버튼 처리에 쓴다)
     if (ended) newRound(); // 끝난 판 다음 첫 입력 = 새 판
     input++;

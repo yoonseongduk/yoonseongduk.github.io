@@ -104,7 +104,8 @@
   if (!GAMES[file] || window.parent !== window) return;
   var input = 0, t0 = Date.now(), played = false, won = false, bested = false, ended = false, snap = { input: 0, ended: false, t0: 0, played: false };
   function newRound() { input = 0; t0 = Date.now(); played = false; won = false; bested = false; ended = false; }
-  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { addEventListener(ev, function () {
+  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { addEventListener(ev, function (e) {
+    if (e && e.target && e.target.closest && e.target.closest("#fg-fb")) return; // 의견 보내기 창에서 글을 쓰는 것은 게임 입력이 아니다
     if (ev === "pointerdown") snap = { input: input, ended: ended, t0: t0, played: played }; // 누르기 직전 판 상태(다시 시작 버튼 처리에 쓴다)
     if (ended) newRound(); // 끝난 판 다음 첫 입력 = 새 판
     input++;
@@ -126,7 +127,7 @@
       if (won || ended || input === 0) return;
       for (var i = 0; i < ms.length && !won && !ended; i++) {
         var nodes = ms[i].addedNodes; for (var j = 0; j < nodes.length; j++) {
-          var nd = nodes[j], el = nd.nodeType === 1 ? nd : nd.parentElement; if (el && el.closest && el.closest("#fg-bar,#fg-toast")) continue; // 포인트 안내(토스트)·이력 패널의 글자를 게임 글귀로 오인하지 않는다
+          var nd = nodes[j], el = nd.nodeType === 1 ? nd : nd.parentElement; if (el && el.closest && el.closest("#fg-bar,#fg-toast,#fg-fb")) continue; // 포인트 안내(토스트)·이력 패널의 글자를 게임 글귀로 오인하지 않는다
           var t = (nodes[j].textContent || "").trim(); if (!t || t.length > 300) continue;
           if (NG_RE.test(t) || /컴퓨터/.test(t)) { if (NG_RE.test(t)) { ended = true; if (Date.now() - t0 >= CFG.roundSec * 1000) ensure(); break; } continue; } // 졌어요·비겼어요·게임 오버: 판 끝(roundSec 초 이상 했으면 플레이 점수)
           if (OK_RE.test(t) || t.indexOf("🎉") === 0) { won = true; ended = true; ensure(); award("win"); break; }

@@ -42,7 +42,8 @@ input[type=text],input[type=number],textarea{width:100%;background:var(--soft);c
 <main>
   <h1>신고한 퀴즈 문제 🚩</h1>
   <div class="card"><b id="sum">🚩 신고한 문제</b>
-    <p class="muted">퀴즈에서 보기를 고른 뒤 나오는 "🚩 문제가 이상해요" 단추로 신고한 문제예요. 이 폰에만 저장되고, 신고한 문제는 이 폰에서 다시 나오지 않아요. 아래 복사 단추로 글을 복사해서 개발자에게 전달해 주세요.</p>
+    <p class="muted">퀴즈에서 보기를 고른 뒤 나오는 "🚩 문제가 이상해요" 단추로 신고한 문제예요. 이 폰에만 저장되고, 신고한 문제는 이 폰에서 다시 나오지 않아요. 아래 카카오톡 단추로 가족 단톡방에 보내거나, 복사 단추로 글을 복사해서 개발자에게 전달해 주세요.</p>
+    <button class="btn" id="kakao" type="button" style="width:100%;margin-bottom:8px">💬 카카오톡으로 보내기</button>
     <div class="row2"><button class="btn" id="copy" type="button">📋 전체 복사</button><button class="btn ghost" id="clear" type="button">🗑️ 모두 지우기</button></div>
     <div class="muted" id="msg" role="status"></div></div>
   <div id="list"></div>
@@ -76,6 +77,7 @@ $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(t); $("msg").textContent = "복사했어요! 개발자에게 붙여넣어 주세요."; }
   catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); $("msg").textContent = "복사했어요! 개발자에게 붙여넣어 주세요."; } catch (e2) { $("msg").textContent = "복사가 안 돼요. 아래 글을 직접 선택해 복사해 주세요: " + t; } ta.remove(); }
 };
+$("kakao").onclick = () => { if (!rows().length) { $("msg").textContent = "보낼 신고가 없어요."; return; } if (!window.fgFeedbackLoad) { $("copy").click(); return; } fgFeedbackLoad(F => F.share(text()).then(r => { $("msg").textContent = F.resultText(r); })); };
 $("clear").onclick = () => { if (confirm("신고한 문제를 모두 지울까요? (지우면 그 문제가 다시 나와요)")) { fsv({}); render(); $("msg").textContent = "모두 지웠어요."; } };
 render();
 

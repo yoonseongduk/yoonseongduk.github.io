@@ -37,6 +37,7 @@
       item("⭐ 포인트 보기", function () { if (leaveOk()) location.href = "family-points.html"; });
       item("🏅 가족 순위표", function () { if (leaveOk()) location.href = "family-ranking.html"; });
       item("🎯 오늘의 미션", function () { if (leaveOk()) location.href = "daily-mission.html"; });
+      item("💬 의견 보내기", function () { m.remove(); fbLoad(function (F) { F.open(); }); });
       b.parentNode.insertBefore(m, b.nextSibling);
       m.style.position = "static"; m.style.marginTop = "6px"; m.style.flexBasis = "100%";
     };
@@ -96,5 +97,15 @@
     });
     var h = document.querySelector("h1"); if (h && h.parentNode) h.parentNode.insertBefore(nav, h.nextSibling);
   }
+  // 💬 의견 보내기: 처음 누를 때만 의견 보내기 스크립트(feedback)를 불러와요. 화면 어디서든 data-fg-feedback 이 붙은 단추·링크를 누르면 열려요.
+  function fbLoad(cb) {
+    if (window.fgFeedback) return cb(window.fgFeedback);
+    var s = document.createElement("script"); s.src = "feedback.js";
+    s.onload = function () { if (window.fgFeedback) cb(window.fgFeedback); };
+    s.onerror = function () { alert("의견 보내기를 불러오지 못했어요. 인터넷을 켜고 다시 눌러 주세요."); };
+    document.head.appendChild(s);
+  }
+  window.fgFeedbackLoad = fbLoad;
+  document.addEventListener("click", function (e) { var t = e.target && e.target.closest ? e.target.closest("[data-fg-feedback]") : null; if (!t) return; e.preventDefault(); fbLoad(function (F) { F.open(); }); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
 })();

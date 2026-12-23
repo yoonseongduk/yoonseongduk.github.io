@@ -75,10 +75,13 @@ make("out/dice-roller.html", "주사위 굴리기", "🎲", 20, "dice-v1",
   <div class="res"><small class="muted">합계</small><div class="big" id="sum">-</div></div>
   <button class="btn" id="roll" type="button">주사위 굴리기</button>
   <div class="card"><h2>최근 기록</h2><p class="muted" id="hist">아직 굴리지 않았어요.</p></div>''',
-     r'''const FACES = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+     r'''// 주사위 눈을 ⚀ 글자 대신 하얀 주사위 그림으로(2026-12-23 사용자 요청, 피그 주사위·주사위 족보와 같은 모양)
+const PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+(() => { const st = document.createElement("style"); st.textContent = ".pd{display:inline-grid;font-size:16px;line-height:0;grid-template:repeat(3,1fr)/repeat(3,1fr);width:4.4rem;height:4.4rem;padding:.5rem;margin:.2rem;box-sizing:border-box;border-radius:1rem;background:linear-gradient(145deg,#fff,#e9e9ee);box-shadow:inset -4px -5px 0 rgba(0,0,0,.08),0 4px 10px rgba(0,0,0,.18);vertical-align:middle}.pd i{width:.9rem;height:.9rem;border-radius:50%;place-self:center;background:#1c2233;box-shadow:inset 1px 2px 2px rgba(0,0,0,.45)}.pd.one i{width:1.35rem;height:1.35rem;background:#d6453a}"; document.head.appendChild(st); })();
+function pip(n) { let h = ""; for (let i = 0; i < 9; i++) h += PIPS[n].includes(i) ? "<i></i>" : "<span></span>"; return `<span class="pd${n === 1 ? " one" : ""}" role="img" aria-label="${n}">${h}</span>`; }
 let n = clamp(ld(KEY) || 2, 1, 6), vals = [], rolling = false, hist = [];
 const rollDie = () => 1 + Math.floor(Math.random() * 6);
-function render() { $("cnt").textContent = n; $("table").innerHTML = (vals.length ? vals : Array.from({ length: n }, () => 0)).map(v => `<span class="die ${rolling ? "shake" : ""}">${v ? FACES[v - 1] : "🎲"}</span>`).join(""); $("sum").textContent = vals.length && !rolling ? vals.reduce((a, b) => a + b, 0) : "-"; $("hist").textContent = hist.length ? hist.map(h => h.join("+") + "=" + h.reduce((a, b) => a + b, 0)).join("  ·  ") : "아직 굴리지 않았어요."; }
+function render() { $("cnt").textContent = n; $("table").innerHTML = (vals.length ? vals : Array.from({ length: n }, () => 0)).map(v => `<span class="die ${rolling ? "shake" : ""}">${v ? pip(v) : "🎲"}</span>`).join(""); $("sum").textContent = vals.length && !rolling ? vals.reduce((a, b) => a + b, 0) : "-"; $("hist").textContent = hist.length ? hist.map(h => h.join("+") + "=" + h.reduce((a, b) => a + b, 0)).join("  ·  ") : "아직 굴리지 않았어요."; }
 function roll() {
   if (rolling) return; rolling = true; $("roll").disabled = true; let k = 0;
   const tick = setInterval(() => { vals = Array.from({ length: n }, rollDie); render(); if (++k >= 9) { clearInterval(tick); rolling = false; $("roll").disabled = false; hist.unshift(vals.slice()); hist = hist.slice(0, 6); render(); try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} } }, 70);

@@ -490,7 +490,8 @@ render();
     body.textContent = ""; rel.slice(0, 6).forEach(x => { const d = document.createElement("div"); d.className = "rv"; const h = document.createElement("b"); h.textContent = `${x.ver} · ${x.title}`; const s = document.createElement("small"); s.textContent = ` (${x.date})`; d.append(h, s); const ul = document.createElement("ul"); (x.items || []).forEach(i => { const li = document.createElement("li"); li.textContent = i; ul.appendChild(li); }); d.appendChild(ul); body.appendChild(d); });
     box.hidden = false;
   };
-  const showVer = async reg => { const st = await askW(reg.active), rel = await loadRel(); verEl.textContent = st ? `설치된 버전: ${st.build || "이전 버전"}${rel.length ? " · 릴리스 " + rel[0].ver : ""}${st.games ? " · 게임 " + st.games + "개" : ""}` : ""; showRel(); };
+  // 게임 수는 시작 화면 「전체」와 같은 숫자로(2026-12-23 사용자 "게임 270개와 전체 200개가 안 맞음": 예전엔 서비스 워커가 저장한 html 파일 수 = 모드·같이 하기·안내 화면까지 셈)
+  const showVer = async reg => { const st = await askW(reg.active), rel = await loadRel(); verEl.textContent = st ? `설치된 버전: ${st.build || "이전 버전"}${rel.length ? " · 릴리스 " + rel[0].ver : ""}${" · 게임 " + GAMES.filter(g => fgCasino.show(g[0])).length + "개"}` : ""; showRel(); };
   const now = () => new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
   function follow(w) { return new Promise(res => { updMsg.textContent = "⬇️ 새 버전을 받는 중이에요…"; const t = setInterval(async () => { const st = await askW(w); if (st) updMsg.textContent = `⬇️ 새 버전을 받는 중이에요… (${st.count}/${st.total})`; }, 700);
     w.addEventListener("statechange", () => { if (w.state === "activated") { clearInterval(t); updMsg.textContent = "🎉 새 버전을 받았어요! 곧 새로고침해요"; res(); } else if (w.state === "redundant") { clearInterval(t); updMsg.textContent = "업데이트를 끝내지 못했어요. 다시 눌러 주세요"; res(); } }); }); }

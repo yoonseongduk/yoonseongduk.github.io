@@ -61,7 +61,12 @@ party("net-yacht.html", "주사위 족보 (같이 하기)", "🎲", 330, "net-ya
       "연결된 사람이 차례대로 해요. 주사위 5개를 한 차례에 최대 3번 굴리고, 마음에 드는 주사위는 눌러서 고정해요. 점수표에서 칸을 골라 채우면 다음 사람 차례! 12칸을 모두 채우면 끝나요. 1~6의 합이 63점 이상이면 보너스 35점.",
       '<p class="center" id="st"></p><div class="dice" id="dice"></div><div class="row" id="rb"><button class="btn" id="roll" type="button">🎲 굴리기</button><button class="btn ghost" id="newg" type="button" hidden>새 판</button></div><div style="overflow-x:auto"><table class="sc" id="sc"></table></div>',
       r'''
-const NAMES = ["1의 눈", "2의 눈", "3의 눈", "4의 눈", "5의 눈", "6의 눈", "초이스", "포카드", "풀하우스", "S 스트레이트", "L 스트레이트", "파이브"], DIE = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+const NAMES = ["1의 눈", "2의 눈", "3의 눈", "4의 눈", "5의 눈", "6의 눈", "초이스", "포카드", "풀하우스", "S 스트레이트", "L 스트레이트", "파이브"];
+// 주사위 눈을 숫자·⚀ 글자 대신 하얀 주사위 그림으로(2026-12-23 사용자 요청, 피그 주사위와 같은 모양). 새로 굴린(고정 안 한) 주사위만 돌며 나타남
+const PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+(() => { const st = document.createElement("style"); st.textContent = ".pdm{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:80%;aspect-ratio:1;margin:auto;padding:12%;box-sizing:border-box;border-radius:22%;background:linear-gradient(145deg,#fff,#e9e9ee);box-shadow:inset -2px -3px 0 rgba(0,0,0,.08),0 2px 5px rgba(0,0,0,.2)}.pdm i{width:80%;height:80%;border-radius:50%;place-self:center;background:#1c2233}.pdm.one i{width:100%;height:100%;background:#d6453a}.pdm.spin{animation:pdspin .35s ease-out}@keyframes pdspin{from{transform:rotate(-80deg) scale(.7)}to{transform:none}}@media (prefers-reduced-motion:reduce){.pdm.spin{animation:none}}"; document.head.appendChild(st); })();
+function pip(n, spin) { let h = ""; for (let i = 0; i < 9; i++) h += PIPS[n].includes(i) ? "<i></i>" : "<span></span>"; return `<span class="pdm${spin ? " spin" : ""}${n === 1 ? " one" : ""}" role="img" aria-label="${n}">${h}</span>`; }
+let lastKey = "";
 function scoreOf(c, d) { const cn = [0, 0, 0, 0, 0, 0, 0]; d.forEach(v => cn[v]++); const sum = d.reduce((a, b) => a + b, 0), has = a => a.every(v => cn[v] > 0);
   if (c < 6) return cn[c + 1] * (c + 1); if (c === 6) return sum; if (c === 7) return cn.some(x => x >= 4) ? sum : 0; if (c === 8) return cn.includes(3) && cn.includes(2) ? sum : 0;
   if (c === 9) return has([1, 2, 3, 4]) || has([2, 3, 4, 5]) || has([3, 4, 5, 6]) ? 15 : 0; if (c === 10) return has([1, 2, 3, 4, 5]) || has([2, 3, 4, 5, 6]) ? 30 : 0; return cn.some(x => x === 5) ? 50 : 0; }
@@ -88,7 +93,8 @@ function render() {
   if (!P) { $("st").textContent = "연결을 기다리는 중…"; return; }
   const cur = curId(), mine = P.ph === "play" && cur === me, rolled = P.left < 3, inGame = P.ord.includes(me);
   $("st").textContent = P.ph === "end" ? (P.win.includes(me) ? (P.win.length > 1 ? "🤝 공동 1등!" : "🎉 1등이에요!") : `🎉 ${P.win.map(pn).join(", ")} 1등!`) : mine ? (rolled ? `남은 굴리기 ${P.left}번 · 주사위를 눌러 고정하거나 점수 칸을 골라요` : "내 차례! 주사위를 굴려요") : `${pn(cur)} 차례${inGame ? "" : " · 다음 판부터 참가해요"}`;
-  $("dice").innerHTML = P.dice.map((v, i) => `<button type="button" data-i="${i}" class="${P.held[i] ? "on" : ""}"${mine && rolled && P.left > 0 ? "" : " disabled"}>${rolled || P.ph === "end" ? DIE[v] : "🎲"}</button>`).join("");
+  const rKey = P.dice.join("") + "/" + P.left + "/" + cur + "/" + (P.sc[cur] || []).filter(x => x !== null).length, spinNow = rKey !== lastKey; lastKey = rKey;
+  $("dice").innerHTML = P.dice.map((v, i) => `<button type="button" data-i="${i}" class="${P.held[i] ? "on" : ""}"${mine && rolled && P.left > 0 ? "" : " disabled"}>${(rolled || P.ph === "end") && v ? pip(v, spinNow && !P.held[i] && P.ph !== "end") : "🎲"}</button>`).join("");
   $("dice").querySelectorAll("button:not([disabled])").forEach(b => b.onclick = () => act({ t: "hold", i: +b.dataset.i }));
   $("roll").hidden = !mine || P.left === 0; $("roll").textContent = `🎲 굴리기 (${P.left}번 남음)`; $("newg").hidden = !isHost || P.ph !== "end";
   const th = "<tr><th></th>" + P.ord.map(id => `<th class="${id === cur && P.ph === "play" ? "cur" : ""}">${esc(pn(id))}</th>`).join("") + "</tr>";
@@ -98,7 +104,7 @@ function render() {
 }
 $("roll").onclick = () => act({ t: "roll" }); $("newg").onclick = () => act({ t: "new" });
 render();
-''', '''.dice{display:flex;justify-content:center;gap:6px}.dice button{width:54px;height:54px;font-size:2.6rem;line-height:1;border-radius:12px;border:2px solid var(--line);background:var(--surface);padding:0}.dice button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 25%,var(--surface))}
+''', '''.dice{display:flex;justify-content:center;gap:6px}.dice button{display:grid;place-items:center;width:54px;height:54px;font-size:2.6rem;line-height:1;border-radius:12px;border:2px solid var(--line);background:var(--surface);padding:0}.dice button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 25%,var(--surface))}
 .sc{width:100%;border-collapse:collapse;font-size:.82rem}.sc th,.sc td{border-bottom:1px solid var(--line);padding:4px 3px;text-align:center;white-space:nowrap}.sc td:first-child{text-align:left}.sc th.cur{color:var(--accent)}.sc td.e{color:var(--muted)}
 .sc td button{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--surface));border-radius:8px;padding:3px 8px;font-weight:700}.sc tr.tot td{font-weight:700;font-size:.95rem}''')
 

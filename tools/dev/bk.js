@@ -21,7 +21,8 @@ const ok = (c, m) => { console.log((c ? '[통과] ' : '[실패] ') + m); if (!c)
   ok((await p.textContent('#stat-c')).includes('1종'), '기록을 바꾸면 바뀐 기록 1종');
   // 5) 백업 파일에 메타 키가 안 들어감
   const keys = await p.evaluate(() => Object.keys(snapshot().data));
-  ok(!keys.some(k => k.startsWith('fg-')) && keys.includes('allowance-v1'), '백업 파일에 fg-* 키가 없고 기록은 있음');
+  const META = await p.evaluate(() => FGBACKUP.META);   // 2026-12-22: 포인트·즐겨찾기·최근 게임(fg-points/favs/recent)은 백업 대상이라 메타 키만 빠지는지 본다
+  ok(!keys.some(k => META.includes(k)) && keys.includes('allowance-v1'), '백업 파일에 메타 키(fg-backup-* 등)가 없고 기록은 있음');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '360px 가로 넘침 없음');
   ok(p.errs.length === 0, '오류 없음 ' + p.errs.join('|'));
   // 6) 시작 화면 알림 조건

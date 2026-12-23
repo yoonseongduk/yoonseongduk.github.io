@@ -1,5 +1,5 @@
 // 판마다 포인트가 바로 들어가는지, 이력 패널이 열리는지 검사 (py -m http.server 8765 를 띄운 뒤: node rounds.js)
-const { chromium } = require("./node_modules/playwright");
+const { chromium } = require("playwright");
 let bad = 0; const ok = (c, m) => { console.log((c ? "[통과] " : "[실패] ") + m); if (!c) bad++; };
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 360, height: 700 } }), errs = [];

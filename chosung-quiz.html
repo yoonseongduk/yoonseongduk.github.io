@@ -89,7 +89,7 @@ function start() {
 function show() {
   const q = qs[i]; hinted = false; answered = false; $("ans").value = ""; $("ans").disabled = false; $("fb").textContent = ""; $("fb").className = "fb";
   $("qcard").innerHTML = `<span class="cat">${q.cat}</span><div class="cho">${[...q.c].join(" ")}</div><div class="len">${[...q.w].length}글자</div>`;
-  $("no").textContent = (i + 1) + "/10"; $("score").textContent = score; $("best").textContent = best; $("ans").focus();
+  $("no").textContent = (i + 1) + "/" + qs.length; $("score").textContent = score; $("best").textContent = best; $("ans").focus();
 }
 function check() {
   if (answered) return next(); const q = qs[i], v = norm($("ans").value); if (!v) return;
@@ -99,17 +99,17 @@ function check() {
   if (ok) { score += hinted ? .5 : 1; $("fb").textContent = "🎉 정답! " + v; $("fb").className = "fb ok"; }
   else { $("fb").textContent = "아쉬워요. 정답은 " + q.w; $("fb").className = "fb bad"; }
   if (window.fgFlag) fgFlag($("fb"), q.c + " (" + q.cat + ")", q.w, v);   // 🚩 문제가 이상해요
-  $("score").textContent = score; $("ok").textContent = i === 9 ? "결과 보기" : "다음 문제";
+  $("score").textContent = score; $("ok").textContent = i === qs.length - 1 ? "결과 보기" : "다음 문제";
 }
-function next() { $("ok").textContent = "확인"; if (i === 9) return finish(); i++; show(); }
+function next() { $("ok").textContent = "확인"; if (i === qs.length - 1) return finish(); i++; show(); }
 function finish() {
   $("play").hidden = true; let note = ""; if (!ct && score > best) { best = score; sv(bestKey(), best); note = " 🏆 최고 기록이에요!"; }
-  $("qcard").innerHTML = ""; $("res").innerHTML = `<b>10문제 중 ${score}점</b><p class="muted">${score >= 9 ? "초성 박사님! 🎓" : score >= 6 ? "잘했어요 👍" : "다음엔 더 잘할 수 있어요 💪"}${note}</p>`; $("res").hidden = false; $("again").hidden = false; $("best").textContent = best;
+  $("qcard").innerHTML = ""; $("res").innerHTML = `<b>${qs.length}문제 중 ${score}점</b><p class="muted">${score >= 9 ? "초성 박사님! 🎓" : score >= 6 ? "잘했어요 👍" : "다음엔 더 잘할 수 있어요 💪"}${note}</p>`; $("res").hidden = false; $("again").hidden = false; $("best").textContent = best;
 }
 $("ok").onclick = check;
 $("ans").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); check(); } });
 $("hint").onclick = () => { if (answered) return; const q = qs[i]; hinted = true; $("fb").textContent = `💡 첫 글자는 "${q.w[0]}" (이 문제는 0.5점)`; $("fb").className = "fb"; $("ans").focus(); };
-$("skip").onclick = () => { if (answered) return next(); const q = qs[i]; answered = true; $("ans").disabled = true; $("fb").textContent = "정답은 " + q.w; $("fb").className = "fb bad"; if (window.fgFlag) fgFlag($("fb"), q.c + " (" + q.cat + ")", q.w, "넘김"); $("ok").textContent = i === 9 ? "결과 보기" : "다음 문제"; };
+$("skip").onclick = () => { if (answered) return next(); const q = qs[i]; answered = true; $("ans").disabled = true; $("fb").textContent = "정답은 " + q.w; $("fb").className = "fb bad"; if (window.fgFlag) fgFlag($("fb"), q.c + " (" + q.cat + ")", q.w, "넘김"); $("ok").textContent = i === qs.length - 1 ? "결과 보기" : "다음 문제"; };
 $("again").onclick = start;
 start();
 </script>

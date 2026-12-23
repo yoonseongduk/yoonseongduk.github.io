@@ -92,22 +92,22 @@ function show() {
   $("q").innerHTML = dir ? `<em>${q}</em>은(는)<br>어느 나라의 수도일까요?` : `<em>${q}</em>의<br>수도는 어디일까요?`;
   $("opts").innerHTML = opts.map((o, k) => `<button class="opt" type="button" data-k="${k}">${o}</button>`).join("");
   $("dir").innerHTML = ["나라 → 수도", "수도 → 나라"].map((t, k) => `<button type="button" class="${k === dir ? "on" : ""}" data-d="${k}" role="radio" aria-checked="${k === dir}">${t}</button>`).join("");
-  $("no").textContent = (i + 1) + "/10"; $("score").textContent = score; $("best").textContent = best[dir];
+  $("no").textContent = (i + 1) + "/" + qs.length; $("score").textContent = score; $("best").textContent = best[dir];
 }
 function pick(k) {
   if (locked) return; locked = true; const { a, opts } = qs[i]; if (opts[k] === a) score++;
   document.querySelectorAll(".opt").forEach((b, n) => { b.disabled = true; if (opts[n] === a) b.classList.add("ok"); else if (n === k) b.classList.add("bad"); });
-  $("score").textContent = score; $("next").textContent = i === 9 ? "결과 보기" : "다음 문제"; $("next").hidden = false;
+  $("score").textContent = score; $("next").textContent = i === qs.length - 1 ? "결과 보기" : "다음 문제"; $("next").hidden = false;
 }
 function finish() {
   let note = ""; if (!ct && score > best[dir]) { best[dir] = score; sv(bestKey(), best); note = " 🏆 최고 기록이에요!"; }
   $("q").innerHTML = "끝!"; $("opts").innerHTML = ""; $("next").hidden = true;
-  $("res").innerHTML = `<b>10문제 중 ${score}개 정답</b><p class="muted">${score >= 9 ? "세계 일주 완료! ✈️" : score >= 6 ? "잘했어요 👍" : "다음엔 더 잘할 수 있어요 💪"}${note}</p><button class="btn" id="again" type="button" style="margin-top:10px;width:100%">다시 하기</button>`;
+  $("res").innerHTML = `<b>${qs.length}문제 중 ${score}개 정답</b><p class="muted">${score >= 9 ? "세계 일주 완료! ✈️" : score >= 6 ? "잘했어요 👍" : "다음엔 더 잘할 수 있어요 💪"}${note}</p><button class="btn" id="again" type="button" style="margin-top:10px;width:100%">다시 하기</button>`;
   $("res").hidden = false; $("best").textContent = best[dir]; $("again").onclick = start;
 }
 $("opts").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) pick(+b.dataset.k); });
 $("dir").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b && +b.dataset.d !== dir) { dir = +b.dataset.d; start(); } });
-$("next").onclick = () => { if (i === 9) finish(); else { i++; show(); } };
+$("next").onclick = () => { if (i === qs.length - 1) finish(); else { i++; show(); } };
 start();
 </script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>

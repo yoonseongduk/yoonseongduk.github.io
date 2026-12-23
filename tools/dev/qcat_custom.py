@@ -46,11 +46,22 @@ def patch_chosung(s):
     return s
 
 
+# 대륙·분류+등급으로 고른 문제가 10개보다 적을 때(예: 남아메리카 초급 5개) 마지막 문제 뒤에 오류가 나던 것 고침(2026-12-22 전체 검사):
+#   한 판 문제 수를 10으로 박아 두지 않고 qs.length(최대 10)로 써요. 여러 번 돌려도 같아요.
+ROUND_FIX = [('(i + 1) + "/10"', '(i + 1) + "/" + qs.length'), ("i === 9", "i === qs.length - 1"),
+             ("<b>10문제 중 ${score}", "<b>${qs.length}문제 중 ${score}")]
+
+
+def fix_round(s):
+    for a, b in ROUND_FIX: s = s.replace(a, b)
+    return s
+
+
 def apply_all():
     for f, fn in [("capital-quiz.html", patch_capital), ("chosung-quiz.html", patch_chosung)]:
         p = os.path.join(R, f)
         h = open(p, encoding="utf-8", newline="").read(); crlf = "\r\n" in h; h = h.replace("\r\n", "\n")
-        n = fn(h)
+        n = fix_round(fn(h))
         if n != h:
             if crlf: n = n.replace("\n", "\r\n")
             open(p, "w", encoding="utf-8", newline="").write(n); print("분류 고르기 넣음:", f)

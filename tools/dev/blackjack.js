@@ -1,5 +1,5 @@
 // 블랙잭 포인트 판돈 검사 (py -m http.server 8765 를 띄운 뒤: node blackjack.js)
-const { chromium } = require("./node_modules/playwright");
+const { chromium } = require("playwright");
 let bad = 0; const ok = (c, m) => { console.log((c ? "[통과] " : "[실패] ") + m); if (!c) bad++; };
 const seed = (p, total) => p.evaluate(t => { const d = new Date(), y = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
   localStorage.setItem("fg-points-v1", JSON.stringify({ v: 1, p: { "(이 폰)": { total: t, day: y, lastDay: y, streak: 1, today: {}, bonus: {}, seen: ["blackjack.html"], log: [] } } })); }, total);

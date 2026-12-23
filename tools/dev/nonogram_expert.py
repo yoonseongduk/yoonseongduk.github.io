@@ -81,6 +81,7 @@ def watermelon():
     for x, y in [(5, 5), (9, 5), (14, 5), (7, 8), (12, 8), (15, 9), (9, 11), (6, 12), (13, 12), (10, 14)]: c.put(x, y, "k")
     c.recolor(lambda x, y, ch: ch == "r" and y == 3, "R")                     # 단면 윗줄
     c.recolor(lambda x, y, ch: ch == "G" and (x + y) % 3 == 0, "g")           # 껍질 줄무늬
+    c.fill(lambda x, y: (x - 16.5) ** 2 + (y - 2.5) ** 2 <= 9, ".")            # 한 입 베어 문 자리(2026-12-23: 좌우 대칭이면 초고수가 너무 쉬움)
     return "수박 조각", "🍉", c.rows()
 
 
@@ -106,7 +107,7 @@ def penguin():
     c.put(8, 5, "k"); c.put(11, 5, "k")
     c.art(9, 7, ["oo", "o"])                                                   # 부리
     c.art(9, 8, [" o"])
-    c.poly([(3.6, 9), (1, 15.5), (3.8, 15)], "k"); c.poly([(16.4, 9), (19, 15.5), (16.2, 15)], "k")   # 날개
+    c.poly([(3.6, 9), (1, 15.5), (3.8, 15)], "k"); c.poly([(15.6, 9.2), (18.6, 3.4), (20, 4.6), (17.2, 12.4)], "k")   # 날개(오른쪽은 들어 올려 인사, 2026-12-23 비대칭)
     c.art(5, 18, ["ooo    ooo", "oooo  oooo"])                                 # 발
     c.recolor(lambda x, y, ch: ch == "w" and 8 <= y <= 9, "Y")                 # 가슴 노란빛
     c.recolor(lambda x, y, ch: ch == "k" and x >= 16, "S")
@@ -141,6 +142,8 @@ def cat():
     c.art(5, 14, ["w", "ww"]); c.art(14, 14, [" w", "ww"])
     c.ell(10, 16.5, 4, 2.2, "w", only=True)                                    # 턱
     c.recolor(lambda x, y, ch: ch == "o" and y in (7, 8) and x in (3, 4, 15, 16), "R")   # 줄무늬
+    c.art(11, 0, ["pp  pp", "ppppp", "pp  pp"])                                 # 오른쪽 귀 리본(2026-12-23 비대칭)
+    c.recolor(lambda x, y, ch: ch == "p" and y <= 2 and x >= 11 and x <= 16 and (x, y) in [(13, 1), (14, 1)], "R")
     return "고양이 얼굴", "🐱", c.rows()
 
 
@@ -204,6 +207,8 @@ def butterfly():
         c.ell(10 + s * 4.6, 14.5, 1.6, 1.8, "c", only=True)
     c.recolor(lambda x, y, ch: ch in "vb" and (math.hypot(x + .5 - 10, y + .5 - 10) > 8.4), "k")
     c.rect(9, 3, 10, 17, "k"); c.art(7, 0, ["k    k", " k  k", "  kk"])
+    c.art(13, 0, ["kk", " k"])                                                 # 오른쪽 더듬이 끝 말림(2026-12-23 비대칭)
+    c.art(0, 15, [" pp", "pyyp", "pyyp", " pp", "  g"])                         # 왼쪽 아래 꽃
     return "나비", "🦋", c.rows()
 
 

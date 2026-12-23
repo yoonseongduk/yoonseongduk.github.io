@@ -188,10 +188,14 @@ duo("net-pig.html", "피그 주사위 (같이 하기)", "🎲", 330, "net-pig-v1
     "차례마다 주사위를 굴려서 나온 눈을 모아요. 원하는 때 '저금'을 누르면 모은 점수가 내 점수가 돼요. 하지만 1이 나오면 이번 차례에 모은 점수를 모두 잃고 차례가 넘어가요! 먼저 100점을 모으는 사람이 이겨요.",
     '<p class="center" id="st"></p><div class="stats" id="cnt"></div><div class="big" id="die"></div><p class="center" id="tp"></p><div class="row" id="btns"><button class="btn" id="roll" type="button">🎲 굴리기</button><button class="btn ghost" id="hold" type="button">💰 저금</button></div>',
     r'''
-const GOAL = 100, DIE = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+const GOAL = 100;
+// 굴린 눈을 ⚀ 글자 대신 큰 하얀 주사위 그림으로(2026-12-23 사용자 요청, 혼자 하기 피그 주사위와 같은 모양). 새로 굴렸을 때(P.rn이 바뀔 때)만 돌며 나타남
+const PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }; let lastRn = -1;
+(() => { const st = document.createElement("style"); st.textContent = "#die{text-align:center;font-size:4rem;line-height:1.2}.pd{display:inline-grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:5.2rem;height:5.2rem;padding:.6rem;margin:.35rem 0;border-radius:1.1rem;background:linear-gradient(145deg,#fff,#e9e9ee);box-shadow:inset -4px -5px 0 rgba(0,0,0,.08),0 4px 10px rgba(0,0,0,.18);vertical-align:middle}.pd i{width:1.05rem;height:1.05rem;border-radius:50%;place-self:center;background:#1c2233;box-shadow:inset 1px 2px 2px rgba(0,0,0,.45)}.pd.one i{width:1.6rem;height:1.6rem;background:#d6453a}.pd.spin{animation:pdspin .35s ease-out}@keyframes pdspin{from{transform:rotate(-80deg) scale(.7)}to{transform:none}}@media (prefers-reduced-motion:reduce){.pd.spin{animation:none}}"; document.head.appendChild(st); })();
+function dieHtml(n, spin) { let h = ""; for (let i = 0; i < 9; i++) h += PIPS[n].includes(i) ? "<i></i>" : "<span></span>"; return `<span class="pd${spin ? " spin" : ""}${n === 1 ? " one" : ""}" role="img" aria-label="주사위 ${n}">${h}</span>`; }
 function newRound() { return { ph: "play", pts: { [P.a]: 0, [P.b]: 0 }, tp: 0, roll: 0, turn: P.first, msg: "" }; }
 function onAct(from, d) {
-  if (P.ph === "play" && from === P.turn && d.t === "roll") { const r = ri(1, 6); P.roll = r; if (r === 1) { P.msg = `${nameOf(from)}: 1이 나와서 ${P.tp}점을 잃었어요!`; P.tp = 0; P.turn = oppOf(from); } else { P.tp += r; P.msg = ""; } pushS(); }
+  if (P.ph === "play" && from === P.turn && d.t === "roll") { const r = ri(1, 6); P.roll = r; P.rn = (P.rn || 0) + 1; if (r === 1) { P.msg = `${nameOf(from)}: 1이 나와서 ${P.tp}점을 잃었어요!`; P.tp = 0; P.turn = oppOf(from); } else { P.tp += r; P.msg = ""; } pushS(); }
   else if (P.ph === "play" && from === P.turn && d.t === "hold" && P.tp) { P.pts[from] += P.tp; P.msg = `${nameOf(from)}가 ${P.tp}점을 저금했어요`; P.tp = 0; P.roll = 0; if (P.pts[from] >= GOAL) finish(from); else P.turn = oppOf(from); pushS(); }
   else if (d.t === "again" && P.ph === "end") { round(true); pushS(); }
 }
@@ -201,7 +205,7 @@ function render() {
   const can = P.ph === "play" && P.turn === me;
   $("st").textContent = P.ph === "end" ? endText() : (P.msg ? P.msg + " · " : "") + (!amPlayer() ? `구경 중 · ${nm(P.turn)} 차례` : can ? "내 차례! 굴릴까요, 저금할까요?" : "상대 차례예요…");
   $("cnt").innerHTML = [P.a, P.b].map(id => `<div class="stat"><small>${esc(nm(id))}</small><b>${P.pts[id]}</b></div>`).join("") + `<div class="stat"><small>목표</small><b>${GOAL}</b></div>`;
-  $("die").textContent = P.roll ? DIE[P.roll] : "🎲"; $("tp").textContent = P.ph === "play" ? `이번 차례에 모은 점수: ${P.tp}점` : "";
+  if (P.roll) { const sp = P.rn !== lastRn; lastRn = P.rn; $("die").innerHTML = dieHtml(P.roll, sp); } else $("die").textContent = "🎲"; $("tp").textContent = P.ph === "play" ? `이번 차례에 모은 점수: ${P.tp}점` : "";
   $("btns").hidden = !can; $("hold").disabled = !P.tp;
   common();
 }
